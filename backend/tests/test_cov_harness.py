@@ -139,6 +139,8 @@ def test_status_reports_ready_or_missing_image_without_a_real_docker(monkeypatch
         monkeypatch.setattr(sbx, "_docker", lambda args, timeout=30, rc=image_rc: subprocess.CompletedProcess(args, 0 if args[0] == "version" else rc, "27.1.0\n", ""))
         st = sbx.status()
         assert st["docker"] is True and st["server"] == "27.1.0" and st["image"] is (image_rc == 0) and st["detail"].startswith(detail)
+    # the build command names the folder the Dockerfile is really in (an installed copy has no ./docker/sandbox)
+    assert str(sbx.DOCKERFILE_DIR) in st["detail"] and (sbx.DOCKERFILE_DIR / "Dockerfile").is_file()
 
 
 def test_clip_truncates_middle_of_huge_output():

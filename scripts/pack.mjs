@@ -57,6 +57,18 @@ function stage() {
   fs.mkdirSync(py, { recursive: true });
   for (const f of fs.readdirSync(home)) if (/\.(exe|dll)$/i.test(f) || f === "LICENSE.txt") fs.copyFileSync(path.join(home, f), path.join(py, f));
   for (const d of ["DLLs", "tcl"]) if (fs.existsSync(path.join(home, d))) copy(path.join(home, d), path.join(py, d));
+  // The C++ runtime. Python ships vcruntime140*.dll only; the engines installed on demand (ctranslate2, onnxruntime,
+  // espeak-ng for local voice; pyarrow, pyodbc for the red-team tools) also need msvcp140*.dll, which a new Windows PC
+  // does not have until some other program installs the Visual C++ Redistributable. Every private environment runs
+  // this python.exe, and Windows looks beside the program first, so copies here cover all of them. (Microsoft lists
+  // these files as redistributable beside an application.)
+  const sys32 = path.join(process.env.SystemRoot || "C:\\Windows", "System32");
+  const crt = ["msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "msvcp140_atomic_wait.dll", "msvcp140_codecvt_ids.dll", "concrt140.dll", "vcomp140.dll"];
+  const got = crt.filter((f) => !fs.existsSync(path.join(py, f)) && fs.existsSync(path.join(sys32, f)));
+  for (const f of got) fs.copyFileSync(path.join(sys32, f), path.join(py, f));
+  log(`C++ runtime beside python.exe: ${got.join(", ") || "none copied"}`);
+  const lacking = crt.slice(0, 2).filter((f) => !fs.existsSync(path.join(py, f)));
+  if (lacking.length) throw new Error(`this build PC has no ${lacking.join(", ")} in ${sys32}: install the Visual C++ Redistributable (x64) and run the build again`);
   copy(path.join(home, "Lib"), path.join(py, "Lib"), (src, b) => {
     const rel = path.relative(path.join(home, "Lib"), src).split(path.sep);
     return ["site-packages", "test", "idlelib"].includes(rel[0]) || (rel.length > 1 && (b === "test" || b === "tests") && fs.statSync(src).isDirectory());

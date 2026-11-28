@@ -25,12 +25,20 @@ def _base(base: str | None) -> str:
     return (base or OLLAMA_URL).rstrip("/")
 
 
+def down(e: Exception) -> str:
+    """Why Ollama did not answer, in words a person can act on: not installed yet, or installed but not started."""
+    from .ollama_setup import find_ollama
+    if find_ollama() is None:
+        return "Ollama isn't reachable: it is not installed on this PC yet. Install it first (Set-up guide, or Settings > Local models)."
+    return f"Ollama isn't reachable ({type(e).__name__}). Start it first."
+
+
 def _req(method: str, base: str | None, path: str, body: dict | None = None, timeout: float = 15, headers: dict | None = None) -> dict:
     try:
         with httpx.Client(transport=TRANSPORT, timeout=timeout) as c:
             r = c.request(method, _base(base) + path, json=body, headers=headers)
     except httpx.HTTPError as e:
-        raise LocalError(f"Ollama isn't reachable ({type(e).__name__}). Start it first.") from e
+        raise LocalError(down(e)) from e
     if r.status_code >= 400:
         try:
             msg = r.json().get("error") or r.text
@@ -115,4 +123,4 @@ async def pull(name: str, base: str | None = None, headers: dict | None = None) 
                     yield prog.add(d)
         yield dict(type="done", model=name)
     except httpx.HTTPError as e:
-        yield dict(type="error", message=f"Ollama isn't reachable ({type(e).__name__}). Start it first.")
+        yield dict(type="error", message=down(e))

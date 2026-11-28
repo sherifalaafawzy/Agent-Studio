@@ -3,6 +3,7 @@ import type { CatalogServer } from "@/components/CatalogMcp";
 export type Mcp = {
   id: string; label: string; description: string; transport: string; command: string | null; args: string[]; url: string | null;
   requires_env: string[]; env_set: Record<string, boolean>; enabled: boolean; default_on: boolean; status: string; builtin: boolean; ready: boolean;
+  needs?: string | null;      // "Node.js", "uv" or "Docker" when the program that starts this server is not on this PC
   category: string; used_by: { id: string; name: string }[]; last_test: { ok: boolean; tools?: number; names?: string[]; error?: string; ts: number } | null;
 };
 export type Test = { ok: boolean; tools?: { name: string; description: string }[]; error?: string };
@@ -25,12 +26,16 @@ export const tint = (s: string) => TINT[[...s].reduce((a, c) => (a * 31 + c.char
 export const initials = (label: string) => label.replace(/[^A-Za-z0-9]/g, "").slice(0, 2);
 export const ago = (t: number) => { const s = Date.now() / 1000 - t; return s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 
+/** Ready to use: switched on, set up, and the program that starts it is on this PC. */
+export const usable = (m: Mcp) => m.ready && !m.needs;
+
 /** The status of an installed server, in words and as a tone for the dot and pill. */
 export function status(m: Mcp): [string, string] {
   if (m.id === "d1" && !m.ready && m.status !== "pending_approval") return ["not installed", "warn"];
   if (m.id === "timeseries" && m.enabled && !m.ready && m.status !== "pending_approval") return ["no model installed", "warn"];
   if (m.id === "trainer" && m.enabled && !m.ready && m.status !== "pending_approval") return ["no framework installed", "warn"];
   if (m.status === "pending_approval") return ["needs approval", "warn"];
+  if (m.enabled && m.needs) return [`needs ${m.needs}`, "warn"];
   if (m.ready) return [m.last_test && !m.last_test.ok ? "failed last test" : "ready", m.last_test && !m.last_test.ok ? "bad" : "ok"];
   if (m.enabled) return ["needs credentials", "warn"];
   return ["off", ""];

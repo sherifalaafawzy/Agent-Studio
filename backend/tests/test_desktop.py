@@ -83,3 +83,36 @@ def test_build_toolsets_skips_a_server_whose_launcher_is_missing(monkeypatch):
     warnings: list[str] = []
     assert asyncio.run(mcp_registry.build_toolsets(Store(), ["fs"], "C:/ws", warnings)) == []
     assert warnings == ["MCP 'fs' skipped: needs Node.js, which is not installed on this PC - install Node.js 22 or newer from https://nodejs.org, then restart Agent Studio"]
+
+
+def test_script_types_do_not_depend_on_the_pc_and_api_mistakes_answer_in_json(tmp_path):
+    import mimetypes
+    mimetypes.add_type("text/plain", ".mjs")          # what a PC's registry can say (seen on a real install: the map worker was refused)
+    mimetypes.add_type("text/plain", ".js")
+    site = _site(tmp_path)
+    (site / "vendor").mkdir()
+    (site / "vendor" / "worker.mjs").write_text("export {}", "utf-8")
+    (site / "app.js").write_text("1", "utf-8")
+    app = FastAPI()
+    assert desktop.mount_web(app, {"AGENT_STUDIO_WEB_DIR": str(site)}) is True
+    c = TestClient(app)
+    assert c.get("/vendor/worker.mjs").headers["content-type"].startswith("text/javascript")
+    assert c.get("/app.js").headers["content-type"].startswith("text/javascript")
+    for wrong in ("/api/nope", "/v1/nope", "/a2a/x/y", "/agent-mcp/x"):
+        r = c.get(wrong)
+        assert r.status_code == 404 and r.json() == {"detail": "Not Found"}
+    assert "nope" in c.get("/apix/").text               # only the API roots: any other unknown page is still the UI's 404
+
+
+def test_a_server_row_says_which_program_is_missing(monkeypatch):
+    def server(**kw):
+        base = dict(id="fs", label="Files", description="", transport="stdio", command="npx", args=[], url=None, env={}, requires_env=[],
+                    enabled=True, default_on=True, status="active", builtin=True)
+        return mcp_registry.McpServer(**{**base, **kw})
+
+    monkeypatch.setattr(mcp_registry.shutil, "which", lambda c: None)
+    assert server().public()["needs"] == "Node.js" and server(command="uvx").needs() == "uv" and server(command="docker").needs() == "Docker"
+    assert server(command="{python}").needs() is None and server(command=None).needs() is None
+    assert server(transport="http", command="npx").needs() is None            # a remote server starts nothing on this PC
+    monkeypatch.setattr(mcp_registry.shutil, "which", lambda c: "C:/bin/" + c)
+    assert server().public()["needs"] is None

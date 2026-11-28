@@ -9,7 +9,7 @@ import IssuesBar from "@/components/mcp/IssuesBar";
 import ServerList, { type AccessFilter } from "@/components/mcp/ServerList";
 import ServerDetail from "@/components/mcp/ServerDetail";
 import AddServerFlow from "@/components/mcp/AddServerFlow";
-import { GROUPS, access, buildRows, type Filter, type Issue, type Mcp, type Row } from "@/components/mcp/shared";
+import { GROUPS, access, buildRows, usable, type Filter, type Issue, type Mcp, type Row } from "@/components/mcp/shared";
 import { usePageContext } from "@/lib/pagectx";
 
 const DOMAIN_LABEL: Record<string, string> = { accounting: "Accounting", sales: "Sales", marketing: "Marketing", manufacturing: "Manufacturing", engineering: "Engineering", data: "Data", "machine-learning": "Machine learning", "deep-learning": "Deep learning" };
@@ -52,7 +52,7 @@ function Mcps() {
     const m = r.m;
     if (filter !== "all") {
       if (!m) return false;
-      if (filter === "ready" ? !m.ready : filter === "off" ? m.enabled || m.status === "pending_approval" : m.status !== "pending_approval") return false;
+      if (filter === "ready" ? !usable(m) : filter === "off" ? m.enabled || m.status === "pending_approval" : m.status !== "pending_approval") return false;
     }
     if (acc !== "any" && access(r.c) !== acc) return false;
     if (domain && !r.c?.domains.includes(domain)) return false;
@@ -60,7 +60,7 @@ function Mcps() {
   };
   const shown = rows.filter(match);
   const ordered = GROUPS.flatMap((g) => shown.filter((r) => r.group === g.id));
-  const counts: Record<Filter, number> = { all: all.length, ready: all.filter((m) => m.ready).length,
+  const counts: Record<Filter, number> = { all: all.length, ready: all.filter(usable).length,
     off: all.filter((m) => !m.enabled && m.status !== "pending_approval").length, pending: all.filter((m) => m.status === "pending_approval").length };
 
   // Desktop shows a detail panel from the start: the deep-linked server, or the first one in the list.

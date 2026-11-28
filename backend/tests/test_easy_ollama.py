@@ -577,3 +577,11 @@ def test_a_discovered_model_already_in_the_curated_list_is_not_shown_twice(tmp_p
     lb = lib(tmp_path, fetch=lambda url: page)
     lb.refresh()
     assert [m["name"] for m in lb.catalog([], 16, None)].count("qwen3") == 1
+
+
+def test_down_says_not_installed_or_not_started(monkeypatch):
+    from app.easy import ollama_setup
+    monkeypatch.setattr(ollama_setup, "find_ollama", lambda: None)
+    assert "not installed on this PC yet" in OL.down(httpx.ConnectError("x")) and "isn't reachable" in OL.down(httpx.ConnectError("x"))
+    monkeypatch.setattr(ollama_setup, "find_ollama", lambda: "C:/ollama.exe")
+    assert OL.down(httpx.ConnectError("x")) == "Ollama isn't reachable (ConnectError). Start it first."

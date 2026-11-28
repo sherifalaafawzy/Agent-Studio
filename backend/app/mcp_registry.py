@@ -121,7 +121,11 @@ class McpServer:
         return dict(id=self.id, label=self.label, description=self.description, transport=self.transport,
                     command=self.command, args=self.args, url=self.url, requires_env=self.requires_env,
                     env_set={k: bool(self.env.get(k)) for k in self.requires_env}, enabled=self.enabled,
-                    default_on=self.default_on, status=self.status, builtin=self.builtin, ready=self.ready())
+                    default_on=self.default_on, status=self.status, builtin=self.builtin, ready=self.ready(), needs=self.needs())
+
+    def needs(self) -> str | None:
+        """The program this server is started with (Node.js, uv, Docker) when it is not on this PC; None when nothing is missing."""
+        return missing_tool(self.command or "") if self.transport != "http" else None
 
     def setup_missing(self) -> bool:
         """A server that needs a one-time user-triggered install (the local decision model) which has not completed."""
@@ -294,13 +298,19 @@ LAUNCHER_HELP = {"Node.js": "install Node.js 22 or newer from https://nodejs.org
                  "Docker": "install and start Docker Desktop"}
 
 
-def missing_launcher(command: str) -> str | None:
-    """A clear reason when a server's launcher (npx, uvx, docker) is not on this PC, instead of a FileNotFoundError."""
+def missing_tool(command: str) -> str | None:
+    """"Node.js", "uv" or "Docker" when the command needs that program and it is not on this PC."""
     name = Path(command).name.lower().removesuffix(".cmd").removesuffix(".exe")
     tool = LAUNCHERS.get(name)
     if tool is None or shutil.which(command) or shutil.which(command + ".cmd"):
         return None
-    return f"needs {tool}, which is not installed on this PC - {LAUNCHER_HELP[tool]}"
+    return tool
+
+
+def missing_launcher(command: str) -> str | None:
+    """A clear reason when a server's launcher (npx, uvx, docker) is not on this PC, instead of a FileNotFoundError."""
+    tool = missing_tool(command)
+    return f"needs {tool}, which is not installed on this PC - {LAUNCHER_HELP[tool]}" if tool else None
 
 
 def _subst(v: str, workspace: str) -> str:

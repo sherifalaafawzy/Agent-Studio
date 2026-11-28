@@ -95,6 +95,16 @@ describe("MCP servers: the list", () => {
     expect(within(screen.getByRole("group", { name: "Built-in tools" })).getByText("Filesystem")).toBeInTheDocument();
   });
 
+  it("a server whose launcher is missing on this PC is not shown as ready", async () => {
+    setup({ list: () => jsonResponse(servers.map((m) => (m.id === "fs" ? { ...m, needs: "Node.js" } : m))) });
+    render(<McpPage />);
+    await screen.findByRole("option", { name: /Filesystem/ });
+    expect(within(row("Filesystem")).getByText("needs Node.js")).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Needs setup" })).getByText("Filesystem")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^Ready/ }));
+    expect(within(list()).queryByRole("option", { name: /Filesystem/ })).toBeNull();
+  });
+
   it("opens the first server by itself and follows the selection", async () => {
     setup();
     render(<McpPage />);

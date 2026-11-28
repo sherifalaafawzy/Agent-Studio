@@ -14,6 +14,9 @@ import threading
 from pathlib import Path
 
 IMAGE = "agent-studio-sandbox:1"
+# The Dockerfile ships with the app (docker/sandbox beside backend/), so the build command names the real folder:
+# an installed copy has no "docker/sandbox" in whatever folder the user's terminal happens to be in.
+DOCKERFILE_DIR = Path(__file__).resolve().parents[3] / "docker" / "sandbox"
 MAX_OUT = 20_000
 
 
@@ -40,7 +43,7 @@ def status() -> dict:
         return dict(docker=False, image=False, detail="Docker daemon not running (start Docker Desktop)")
     img = _docker(["image", "inspect", IMAGE, "--format", "{{.Id}}"], timeout=8).returncode == 0
     return dict(docker=True, image=img, server=r.stdout.strip(),
-                detail="ready" if img else f"image missing: docker build -t {IMAGE} docker/sandbox")
+                detail="ready" if img else f'image missing: run this once in a terminal: docker build -t {IMAGE} "{DOCKERFILE_DIR}"')
 
 
 def _clip(s: str) -> tuple[str, bool]:
