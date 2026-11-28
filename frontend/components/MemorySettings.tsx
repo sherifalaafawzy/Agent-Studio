@@ -123,7 +123,7 @@ export default function MemorySettings() {
               onBlur={(e) => e.target.value !== cfg.embedding.model && save({ embedding: { provider: cfg.embedding.provider, model: e.target.value.trim() } })} />
             <datalist id="mem-models">{models.map((m) => <option key={m} value={m} />)}</datalist></label>}
           <NumField label="Memories to bring up" value={cfg.recall_k} min={1} max={20} onSave={(n) => save({ recall_k: n })} />
-          <NumField label="Most characters added to a prompt" value={cfg.recall_budget_chars} min={200} max={8000} onSave={(n) => save({ recall_budget_chars: n })} />
+          <NumField label="Prompt budget (characters)" value={cfg.recall_budget_chars} min={200} max={8000} onSave={(n) => save({ recall_budget_chars: n })} />
           <NumField label="Weakest match to use (0 to 1)" value={cfg.recall_min_score} min={0} max={1} integer={false} onSave={(n) => save({ recall_min_score: n })} />
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function MemorySettings() {
         <Switch checked={cfg.consolidation.merge_contradictions} onChange={(v) => patchCons({ merge_contradictions: v })} label="A newer fact replaces an older one with the same key"
           hint="For example a new timezone replaces the old one. The old one is kept out of searches." />
         <div className="grid" style={{ marginTop: 8 }}>
-          <NumField label="Treat as the same when this similar (0.5 to 1)" value={cfg.consolidation.similarity} min={0.5} max={1} integer={false} onSave={(n) => patchCons({ similarity: n })} />
+          <NumField label="Same-memory threshold (0.5 to 1)" value={cfg.consolidation.similarity} min={0.5} max={1} integer={false} onSave={(n) => patchCons({ similarity: n })} />
           <NumField label="Tidy up every (hours)" value={cfg.consolidation.interval_hours} min={1} max={720} onSave={(n) => patchCons({ interval_hours: n })} />
         </div>
       </div>

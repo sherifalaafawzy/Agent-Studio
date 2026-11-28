@@ -1,5 +1,6 @@
 // A small square tile that identifies a service: its brand mark when one is bundled, a plain glyph for built-in tools
-// ("Filesystem", "Memory"…), or the name's initials. Every tile has the same size and neutral colours, so rows line up and
+// ("Filesystem", "Memory"…), or a plain glyph for its kind (a spark for a model provider, a cloud, a terminal for a coding agent…).
+// Every tile is an icon, never two letters. Every tile has the same size and neutral colours, so rows line up and
 // both themes work without per-brand contrast checks. The tile is decoration: it always sits beside the visible name.
 import { BRAND_PATHS } from "@/lib/brandIcons";
 
@@ -43,6 +44,13 @@ const GLYPH: Record<string, string> = {
   monitor: "M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 20h8M12 16v4",
   target: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 11.9v.2",
   cube: "M12 3 4 7.5v9L12 21l8-4.5v-9L12 3ZM4 7.5l8 4.5 8-4.5M12 12v9",
+  spark: "M12 3.5l1.9 5.1a2 2 0 0 0 1.2 1.2l5.1 1.9-5.1 1.9a2 2 0 0 0-1.2 1.2L12 19.9l-1.9-5.1a2 2 0 0 0-1.2-1.2l-5.1-1.9 5.1-1.9a2 2 0 0 0 1.2-1.2L12 3.5Z",
+  terminal: "M5 4.5h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM7.5 9.5l3 2.5-3 2.5M12.5 15h4",
+  plug: "M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5",
+  chat: "M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z",
+  pencil: "M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4",
+  wrench: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z",
+  flow: "M4 4h6v5H4zM14 15h6v5h-6zM7 9v4a3 3 0 0 0 3 3h4",
 };
 
 /** id → glyph, for the tools that come with the app and other things with no brand of their own. */
@@ -51,37 +59,48 @@ const PLAIN: Record<string, string> = {
   context7: "book", awsbilling: "cloud", awspricing: "cloud", awsdocs: "cloud", awsapi: "cloud",
   fred: "chart", excel: "table", time: "clock", calculator: "calculator", tavily: "search", pinecone: "database", papersearch: "book",
   mock: "flask", local: "monitor", promptfoo: "target", pyrit: "target", custom: "server",
+  slack: "chat", teams: "chat", microsoftteams: "chat", aws: "cloud", azure: "cloud", oci: "cloud", runpod: "cloud", agentcore: "cloud", foundry: "cloud",
 };
+
+/** What kind of thing a tile stands for. It picks the glyph when nothing above matches, so a tile is always an icon. */
+export type TileKind = "server" | "model" | "agent" | "cloud" | "runtime" | "framework" | "tool";
+const BY_KIND: Record<TileKind, string> = { server: "plug", model: "spark", agent: "terminal", cloud: "cloud", runtime: "server", framework: "cube", tool: "wrench" };
+
+/** An agent's own tools, by what they do (the start of the tool's name decides). */
+const TOOL_GLYPHS: [RegExp, string][] = [
+  [/^(read_file|list_dir|glob_files|repo_map)/, "folder"], [/^(write_file|edit_file|todo_write|create_skill)/, "pencil"], [/^(search_text|web_search|rag_|science_search)/, "search"],
+  [/^web_fetch/, "globe"], [/^run_shell|^science_run_python|^science_calc/, "terminal"], [/^memory_/, "brain"], [/^data_/, "database"], [/^canvas_|^render_ui|^ui_/, "table"],
+  [/^app_/, "browser"], [/^science_/, "flask"], [/^run_workflow/, "flow"], [/^call_remote_agent|^propose_/, "plug"], [/^load_skill|^save_artifact/, "book"],
+];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-export type Mark = { kind: "brand"; slug: string } | { kind: "glyph"; name: string } | { kind: "initials"; text: string };
+export type Mark = { kind: "brand"; slug: string } | { kind: "glyph"; name: string };
 
-/** Which mark a thing gets. The id decides first; then the whole name; then any single word of the name ("Brave Search" → Brave). Pure, so it can be tested. */
-export function markFor(id: string | undefined, label: string | undefined): Mark {
+/** Which mark a thing gets. The id decides first; then the whole name; then any single word of the name ("Brave Search" → Brave);
+ *  then the glyph of its kind. Pure, so it can be tested. */
+export function markFor(id: string | undefined, label: string | undefined, kind: TileKind = "server"): Mark {
+  if (kind === "tool") { const hit = TOOL_GLYPHS.find(([re]) => re.test(id ?? "")); return { kind: "glyph", name: hit ? hit[1] : BY_KIND.tool }; }
   const keys = [norm(id ?? ""), norm(label ?? ""), norm((label ?? "").replace(/\(.*?\)/g, "")), ...(label ?? "").split(/[^A-Za-z0-9]+/).map(norm)].filter(Boolean);
   for (const k of keys.slice(0, 3)) {
     if (BRAND[k]) return { kind: "brand", slug: BRAND[k] };
     if (PLAIN[k]) return { kind: "glyph", name: PLAIN[k] };
   }
   for (const k of keys.slice(3)) if (k.length > 2 && BRAND[k]) return { kind: "brand", slug: BRAND[k] };
-  const two = (s: string) => s.replace(/\(.*?\)/g, "").replace(/[^A-Za-z0-9]/g, "").slice(0, 2);
-  const text = two(label ?? "") || two(id ?? "") || "?";
-  return { kind: "initials", text };
+  return { kind: "glyph", name: BY_KIND[kind] };
 }
 
 /** The tile. `size` is the tile's side in pixels; the mark inside is 56% of it. */
-export default function BrandIcon({ id, label, size = 32, className = "" }: { id?: string; label?: string; size?: number; className?: string }) {
-  const m = markFor(id, label);
+export default function BrandIcon({ id, label, kind = "server", size = 32, className = "" }: { id?: string; label?: string; kind?: TileKind; size?: number; className?: string }) {
+  const m = markFor(id, label, kind);
   const inner = Math.round(size * 0.56);
   const b = m.kind === "brand" ? BRAND_PATHS[m.slug] : null;
   // the brand's own colour only where it is readable on the tile in that theme (data-l / data-d); the stylesheet falls back to the text colour
   const style = { width: size, height: size, fontSize: Math.max(12, Math.round(size * 0.38)), ...(b ? { "--brand": b.hex } : {}) } as React.CSSProperties;
   return (
-    <span className={`brand-tile ${className}`} data-mark={m.kind === "brand" ? m.slug : m.kind === "glyph" ? m.name : "initials"} data-l={b?.light ? "" : undefined} data-d={b?.dark ? "" : undefined} style={style} aria-hidden="true">
+    <span className={`brand-tile ${className}`} data-mark={m.kind === "brand" ? m.slug : m.name} data-l={b?.light ? "" : undefined} data-d={b?.dark ? "" : undefined} style={style} aria-hidden="true">
       {m.kind === "brand" ? <svg width={inner} height={inner} viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d={BRAND_PATHS[m.slug].d} /></svg>
-        : m.kind === "glyph" ? <svg width={inner + 2} height={inner + 2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d={GLYPH[m.name]} /></svg>
-          : m.text}
+        : <svg width={inner + 2} height={inner + 2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d={GLYPH[m.name]} /></svg>}
     </span>
   );
 }

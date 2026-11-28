@@ -77,7 +77,7 @@ export default function TrainerPanel() {
       <div className="cat-grid">
         {(st?.frameworks ?? []).map((f) => (
           <div key={f.id} className="card cat-card" data-framework={f.id} style={{ boxShadow: "none" }}>
-            <div className="card-head"><BrandIcon id={f.id} label={f.label} size={30} /><div className="cat-title"><b>{f.label}</b></div><span className={`pill ${f.state === "ready" ? "ok" : f.state === "failed" ? "bad" : ""}`}>{STATE_TEXT[f.state]}{f.version ? ` ${f.version}` : ""}</span></div>
+            <div className="card-head"><BrandIcon id={f.id} label={f.label} kind="framework" size={30} /><div className="cat-title"><b>{f.label}</b></div><span className={`pill ${f.state === "ready" ? "ok" : f.state === "failed" ? "bad" : ""}`}>{STATE_TEXT[f.state]}{f.version ? ` ${f.version}` : ""}</span></div>
             <p className="small">{f.blurb}</p>
             <div className="small mut">Download about {size(f.size_mb)} · {f.licence}</div>
             {f.error && <p className="err small">{f.error}</p>}

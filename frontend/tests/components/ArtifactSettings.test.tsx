@@ -41,7 +41,7 @@ describe("ArtifactSettings: collecting", () => {
     expect(screen.getByText("on")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("checkbox", { name: "Keep what agents produce" }));
     await userEvent.selectOptions(screen.getByLabelText(/Collect files automatically/), "new_and_changed");
-    await userEvent.selectOptions(screen.getByLabelText(/Secret scan before a copy leaves this PC/), "block");
+    await userEvent.selectOptions(screen.getByLabelText(/Secret scan for copies sent away/), "block");
     const mb = screen.getByLabelText("Largest file (MB)");
     fireEvent.change(mb, { target: { value: "10" } }); fireEvent.blur(mb);
     const per = screen.getByLabelText("Files collected per turn");

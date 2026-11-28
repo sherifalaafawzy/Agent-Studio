@@ -171,7 +171,7 @@ that scrolls on its own, every card's padding, each page's gutter and any text u
 | T4 | Approval card in a chat: a long command was cut at the card's edge (you approve what you cannot read), and "Allow once" and "Always allow" were two equal main buttons. | P1 | The command wraps; only "Allow once" is the main button (`lib/asks.ts`). | Fixed |
 | T5 | Phone: the Assistant button covered the close button of the artifact panel. | P1 | The panel sits above it, like dialogs. | Fixed |
 | T6 | The bell: a read note was faded to 70%, taking its grey text below 4.5:1; a long message filled the panel. | P1 | A read note has a lighter title instead; messages show three lines (the rest on hover). | Fixed |
-| T7 | **Service tiles.** MCP servers had a coloured square with two letters; providers, external agents, cloud accounts, runtimes, frameworks and red-team tools had nothing. | P2 | New `components/BrandIcon.tsx`: one neutral tile everywhere, with the service's own mark where one is bundled (83 marks), a plain glyph for built-in tools, initials otherwise. See "Icons" below. | Fixed |
+| T7 | **Service tiles.** MCP servers had a coloured square with two letters; providers, external agents, cloud accounts, runtimes, frameworks and red-team tools had nothing. | P2 | New `components/BrandIcon.tsx`: one neutral tile everywhere, with the service's own mark where one is bundled (83 marks), a plain glyph for built-in tools, initials otherwise (the fourth pass replaced the initials with glyphs). See "Icons" below. | Fixed |
 | T8 | Catalog cards (servers, skills, ML tools, cloud accounts, red-team tools): different heights in a row, the state pill wrapping under the name, "Read" alone on its own line. | P2 | Equal heights, name and state on one line, actions on the last line; the access label moved to the tag row. | Fixed |
 | T9 | Agent editor: 64 tool checkboxes and 17 server checkboxes wrapped at random; agent names were cut ("Security A…") in a 240px list. | P2 | A column grid; a 280px list; cut names have a tooltip. | Fixed |
 | T10 | Workflows and their runs below 1100px: one value per line, about 290px a row. | P2 | Compact cards: the values flow beside each other (about 130px a row). | Fixed |
@@ -202,38 +202,66 @@ the same padding (18 × 20px); the rest are compact cards inside other cards.
 - **Colour:** a mark uses the brand's own colour only where it has at least 3:1 on the tile in that theme (47 marks in
   light, 50 in dark, checked by a test); otherwise it is drawn in the text colour.
 - **Deliberately absent:** OpenAI, AWS, Microsoft and Azure, Oracle, Slack and Playwright asked Simple Icons to remove
-  their marks; they get initials (or a plain glyph) here too. xAI, Groq, Kiro, Aider, OpenHands, RunPod, promptfoo,
+  their marks; they get a plain glyph for their kind here (initials in the third pass, replaced in the fourth). xAI, Groq, Kiro, Aider, OpenHands, RunPod, promptfoo,
   Semgrep, Tavily, Pinecone and Context7 have no mark in the set.
 - The marks are trademarks of their owners and are used only to name the service beside its visible name; every tile
   is hidden from screen readers.
 
+## Fourth pass
+
+The third pass ended with a list of things that were still off and things nobody had looked at. This pass closed them.
+
+**Captured:** 112 screens and states at 1440 × 900, 768 × 1024 and 375 × 812, in light and dark (672 captures, in
+`H:\as-test\design3\after4`). New: a real chat with Ollama `qwen3:8b` that used three tools, one of which failed;
+three toasts (success, warning, error) in both themes; hover on a main button, a plain button, a list row, a card, a
+table row, a tab and a sidebar link. The script in the page now also reports any form row whose fields do not share a
+line. Every route was looked at by eye in dark at desktop width and in light at tablet width.
+
+| # | Finding | Sev | Fix | Status |
+|---|---|---|---|---|
+| F1 | Settings below 1101px: sixteen sections in a row that scrolled sideways. | P1 | A labelled "Section" picker replaces the row there (the side list stays above 1101px). Search still jumps to a setting, and the picker follows it. | Fixed |
+| F2 | Tool steps in a chat were raw text (`explorer → list_dir({'path': '.'})`). | P2 | New `components/ToolSteps.tsx`: one row per call with a glyph for what the tool does, the tool, who called it, the arguments in a few words, and "running… / done · 2 ms / failed". The summary line says how many failed. The exact call and result are in a details element (Tab, Enter). | Fixed |
+| F3 | Science Lab's title sat inside its left column. | P2 | The standard page head and sub-title, across the top. | Fixed |
+| F4 | **Form rows: a label that wrapped pushed its field a line below its neighbours** (17 rows on a tablet, 4 on a desktop). | P2 | Form columns are at least 250px, a multi-line field takes the whole row, and eleven long labels were shortened (the full wording is the field's tooltip). Measured after: 0 rows out of line at desktop and tablet width. | Fixed |
+| F5 | Tiles with two letters (OpenAI, xAI, Groq, Bedrock, Codex, Kiro…) beside real marks looked unfinished. | P2 | Every tile is an icon: where no mark is bundled, a plain glyph in the app's own style for the kind of thing (a spark for a model provider, a terminal for a coding agent, a cloud, a cube for a framework, a plug for a server, a chat bubble for messaging). No logo is imitated. | Fixed |
+| F6 | The floating Assistant button covered the last card's text at the bottom of long pages. | P2 | Pages end with 104px of room, so the last row scrolls clear of it. | Fixed |
+| F8 | **Phone and tablet: a field in a stacked label that shares a row became 180px tall** (External agents' workspace field, and four more like it). A rule meant for a field sitting directly in a row gave it a 180px basis, which in a stacked label is a height. Found on the tablet sweep. | P1 | The rule no longer applies inside a label. | Fixed |
+| F9 | Memory › Older graph drew an empty list as a thin empty box beside the empty state. | P2 | An empty list draws nothing. | Fixed |
+| F10 | Billing on a tablet cut provider names to "Goog…". | P2 | Names wrap below 1101px. | Fixed |
+| F7 | **A toast landed on top of the Assistant button** (found when toasts were captured for the first time). | P1 | Toasts sit above it; on a phone, where the button is in the top bar, they stay at the bottom. | Fixed |
+
+Counts for this pass: **3 P1 and 7 P2, all fixed.**
+
+Measured on the after-captures: **0 texts below 4.5:1 in either theme, 0 pages that scroll sideways, 0 console
+errors, 0 form rows out of line.** Hover states exist and are visible on main buttons, list rows, tabs and sidebar links;
+plain table rows have none, on purpose (they are not clickable; their links are).
+
 ## Left, with reasons
 
-1. **Settings on a tablet and a phone** still has its sixteen sections in one row that scrolls sideways (the selected
-   one is brought into view). A picker or a drawer would be better there.
-2. **Science Lab** keeps its title inside the left column, with the tabs beside it; every other page has the title
-   across the top. Moving it means rebuilding that page's frame.
-3. **Lists beside a detail pane** (MCP servers, Skills, the docs contents, a settings list) still scroll on their own.
-   That is deliberate: it keeps the detail in view. Tables do not.
-4. **A form row where one label wraps onto two lines** leaves its field a line lower than its neighbours (seen on
-   Settings › Artifacts and the external-agent limits). Aligning the fields broke rows that have a hint under a field.
-5. **Tool steps in a chat** are raw text (`explorer → list_dir({'path': '.'})`). Readable, not pretty.
-6. **The workflow canvas's "React Flow" credit** is 10px: it is the library's own.
-7. **Not a design issue, but seen:** with Auto, the "fast" pick was `ollama/llama3.2`, which was not installed on the test copy.
+1. **Short tab rows on a phone** (Memory's five, Science Lab's seven, Discovery's four) still scroll sideways when they
+   do not fit, with the selected tab brought into view and a fade at the cut edge. Only Settings, with sixteen, got a picker.
+2. **Lists beside a detail pane** (MCP servers, Skills, the docs contents, a settings list) scroll on their own. That is
+   deliberate: it keeps the detail in view. Tables do not.
+3. **Model providers without a bundled mark share one glyph** (OpenAI, xAI, Groq and Bedrock all show the spark). Their
+   names tell them apart; their logos are not ours to draw.
+4. **The workflow editor's toolbar** on a phone and a tablet is one row that scrolls sideways (twelve controls).
+5. **The workflow canvas's "React Flow" credit** is 10px: it is the library's own.
+6. **Not a design issue, but seen:** with Auto, the "fast" pick was `ollama/llama3.2`, which was not installed on the test copy.
 
 ## Not reviewed
 
 - **Live sessions in progress** (microphone, avatar video, the cost meter while running).
 - **A real approval card from an external agent:** the three kinds were drawn with the app's markup and styles, not raised by a running agent.
-- **Toasts:** the capture missed them (they are gone within a second or two).
+- **A tool step while it is running:** the "running…" state is covered by a test, not by a capture.
 - **Screens that need installed extras or cloud accounts:** red-team runs and results, a filled security activity log, runtime deploys, data-source results, knowledge-base documents and search, voice once installed, Git on an app.
-- **Hover states** (only focus and selected states show in still captures), **screen-reader output, Windows high-contrast mode,** and keyboard order beyond the pages walked in the second pass.
+- **Hover on every control** (seven kinds were spot-checked), **screen-reader output, Windows high-contrast mode,** and keyboard order beyond the pages walked in the second pass.
 - **The packaged desktop window** (same pages; not re-captured).
-- **By eye:** roughly half of the light desktop and phone captures were looked at one by one (every page at least once at one width), and a handful of tablet and dark ones; the rest rely on the measurements above.
+- **By eye:** in this pass, every route in dark at desktop width and in light at tablet width, at half size, plus the changed screens at full size. Phone and dark-tablet captures of this pass rely on the measurements.
 
 ## How to repeat it
 
 The docs capture (`npm run docs:shots -- --serve --ollama` in `frontend/`) starts the throw-away copy on ports 8777 and
 3199. The review drove headless Chrome over the DevTools protocol against that copy; the palette's contrast is now
 also checked by `frontend/tests/components/design-review.test.tsx` on every test run, and the third pass's rules (tiles, tables,
-type scale) by `frontend/tests/components/design-pass3.test.tsx`. The third pass's captures are in `H:\as-test\design3\before` and `after`.
+type scale) by `frontend/tests/components/design-pass3.test.tsx`. The third pass's captures are in `H:\as-test\design3\before` and `after`,
+the fourth's in `after4`; its rules are checked by `frontend/tests/components/design-pass4.test.tsx`.

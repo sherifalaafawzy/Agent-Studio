@@ -62,7 +62,7 @@ export default function RedTeamPanel() {
         {err && <p className="err" role="alert">{err}</p>}
         <div className="cat-grid">{st.tools.map((t) => (
           <div key={t.id} className="card cat-card" data-testid="rt-tool">
-            <div className="card-head"><BrandIcon id={t.id} label={t.label} size={30} /><div className="cat-title"><b>{t.label}</b></div><span className={`pill ${t.state === "ready" ? "ok" : t.state === "failed" ? "bad" : ""}`}>{t.state === "ready" ? `installed ${t.version ?? ""}` : t.state.replace("_", " ")}</span></div>
+            <div className="card-head"><BrandIcon id={t.id} label={t.label} kind="framework" size={30} /><div className="cat-title"><b>{t.label}</b></div><span className={`pill ${t.state === "ready" ? "ok" : t.state === "failed" ? "bad" : ""}`}>{t.state === "ready" ? `installed ${t.version ?? ""}` : t.state.replace("_", " ")}</span></div>
             <div className="small">{t.blurb}</div>
             <div className="small mut">{t.licence} · about {t.size_mb} MB · {t.notes}</div>
             {t.error && <div className="small err">{t.error}</div>}

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SettingsPage from "@/app/settings/page";
@@ -61,6 +61,16 @@ describe("Settings page: audit features", () => {
     expect(await screen.findByRole("button", { name: "Download settings file" })).toBeInTheDocument();
   });
 
+  it("the section picker (shown below 1101px) switches sections like the tabs do", async () => {
+    render(<SettingsPage />);
+    await screen.findByRole("tab", { name: /Agents & sandbox/ });
+    const pick = screen.getByLabelText("Settings section");
+    expect(within(pick).getAllByRole("option").length).toBe(screen.getAllByRole("tab").length);
+    await userEvent.selectOptions(pick, "harness");
+    expect(screen.getByRole("tab", { name: /Agents & sandbox/ })).toHaveAttribute("aria-selected", "true");
+    expect(window.location.hash).toBe("#harness");
+  });
+
   it("jumping from search also asks before leaving unsaved edits", async () => {
     setup();
     vi.spyOn(window, "confirm").mockReturnValue(false);
@@ -68,7 +78,7 @@ describe("Settings page: audit features", () => {
     await screen.findByRole("tab", { name: /Agents & sandbox/ });
     setDirty("some-form", true);
     await userEvent.type(screen.getByLabelText("Search settings"), "runaway");
-    await userEvent.click(await screen.findByRole("option"));
+    await userEvent.click(await within(await screen.findByRole("listbox", { name: "Matching settings" })).findByRole("option"));
     expect(window.location.hash).not.toBe("#harness");
   });
 

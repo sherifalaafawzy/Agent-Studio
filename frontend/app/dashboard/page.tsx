@@ -94,7 +94,7 @@ function CapMeters({ provs }: { provs: Prov[] }) {
         const sev = pct >= 90 ? "b" : pct >= 70 ? "w" : "";
         return (
           <div key={p.provider} className="meter-row">
-            <div className="meter-name" title={p.label}><BrandIcon id={p.provider} label={p.label} size={24} /><span>{p.label}</span>{!p.auth_ready && p.kind !== "ollama" && p.kind !== "mock" && <span className="pill bad" title="authentication incomplete">auth</span>}</div>
+            <div className="meter-name" title={p.label}><BrandIcon id={p.provider} label={p.label} kind="model" size={24} /><span>{p.label}</span>{!p.auth_ready && p.kind !== "ollama" && p.kind !== "mock" && <span className="pill bad" title="authentication incomplete">auth</span>}</div>
             <div className="bar"><i className={sev} style={{ width: `${pct}%` }} /></div>
             <div className="meter-fig">{money(p.spent_usd)} <span className="mut">of {money(p.cap_usd)}{p.cap_period !== "total" ? `/${p.cap_period === "daily" ? "day" : "mo"}` : ""}</span>
               {sev && <span className={`pill ${sev === "b" ? "bad" : "warn"}`}>{sev === "b" ? "⚠ near cap" : "70%+"}</span>}
@@ -118,7 +118,7 @@ function ExternalList({ ext }: { ext: Ext[] }) {
         const pct = cap ? Math.min(100, (a.month.turns / cap) * 100) : 0;
         return (
           <div key={a.id} className="meter-row">
-            <div className="meter-name" title={a.label}><BrandIcon id={a.id} label={a.label} size={24} /><span>{a.label}</span>{!a.enabled && <span className="pill">off</span>}</div>
+            <div className="meter-name" title={a.label}><BrandIcon id={a.id} label={a.label} kind="agent" size={24} /><span>{a.label}</span>{!a.enabled && <span className="pill">off</span>}</div>
             <div className="bar">{cap ? <i className={pct >= 90 ? "b" : pct >= 70 ? "w" : ""} style={{ width: `${pct}%` }} /> : null}</div>
             <div className="meter-fig">{a.month.turns} turn{a.month.turns === 1 ? "" : "s"}{cap ? <span className="mut"> of {cap}</span> : <span className="mut"> · no turn limit</span>}
               <div className="small mut">{a.month.minutes} min · {a.month.cost_reported_turns ? `${usd(a.month.reported_cost ?? 0)} reported` : "cost not reported"}</div></div>

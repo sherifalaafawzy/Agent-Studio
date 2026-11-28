@@ -53,7 +53,7 @@ export default function CloudAccounts() {
       <div className="cat-grid">
         {(c?.providers ?? []).map((p) => (
           <div key={p.id} className="card cat-card" data-provider={p.id} style={{ boxShadow: "none" }}>
-            <div className="card-head"><BrandIcon id={p.id} label={p.label} size={30} /><div className="cat-title"><b>{p.label}</b></div><span className={`pill ${p.configured ? "ok" : ""}`}>{p.configured ? "Connected" : "Not connected"}</span></div>
+            <div className="card-head"><BrandIcon id={p.id} label={p.label} kind="cloud" size={30} /><div className="cat-title"><b>{p.label}</b></div><span className={`pill ${p.configured ? "ok" : ""}`}>{p.configured ? "Connected" : "Not connected"}</span></div>
             <div className="small mut">Can look at: {p.kinds.join(", ")}</div>
             <p className="small" style={{ margin: "6px 0", color: "var(--warn-text)" }}>Cost: {p.cost_note}</p>
             <div className="row cat-actions"><button className={p.configured ? "ghost" : "acc"} onClick={() => { setOpen(open === p.id ? null : p.id); setVals({}); setClear([]); }}>{open === p.id ? "Close" : p.configured ? "Change keys" : "Connect"}</button>

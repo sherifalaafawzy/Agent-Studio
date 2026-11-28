@@ -132,8 +132,8 @@ describe("MemorySettings", () => {
     const net = setup();
     render(<MemorySettings />);
     await screen.findByLabelText("Memories to bring up");
-    for (const [label, value, patch] of [["Memories to bring up", "7", { recall_k: 7 }], ["Most characters added to a prompt", "900", { recall_budget_chars: 900 }],
-      ["Weakest match to use (0 to 1)", "0.4", { recall_min_score: 0.4 }], ["Treat as the same when this similar (0.5 to 1)", "0.9", { consolidation: { similarity: 0.9 } }],
+    for (const [label, value, patch] of [["Memories to bring up", "7", { recall_k: 7 }], ["Prompt budget (characters)", "900", { recall_budget_chars: 900 }],
+      ["Weakest match to use (0 to 1)", "0.4", { recall_min_score: 0.4 }], ["Same-memory threshold (0.5 to 1)", "0.9", { consolidation: { similarity: 0.9 } }],
       ["Tidy up every (hours)", "12", { consolidation: { interval_hours: 12 } }], ["Most characters read per chat", "2000", { notes_max_chars: 2000 }]] as [string, string, object][]) {
       const el = screen.getByLabelText(label);
       fireEvent.change(el, { target: { value } }); fireEvent.blur(el);

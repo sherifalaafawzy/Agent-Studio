@@ -9,8 +9,8 @@ import { toast } from "@/components/Nav";
 type Settings = { webhooks_enabled: boolean; schedules_enabled?: boolean; hook_rate_per_min: number; hook_max_body_kb: number; hook_wait_max_s: number; max_nodes: number; run_retention: number; http_timeout_s: number; http_max_kb: number; http_allow_hosts: string[] };
 type Cred = { id: string; label: string; kind: string; header: string; set: boolean };
 const NUMBERS: [keyof Settings, string, number, number][] = [
-  ["hook_rate_per_min", "Webhook calls per minute", 1, 600], ["hook_max_body_kb", "Largest webhook call (KB)", 1, 4096], ["hook_wait_max_s", "How long a webhook caller may wait (seconds)", 0, 120],
-  ["max_nodes", "Most boxes in one workflow", 10, 200], ["run_retention", "Finished runs kept per workflow", 5, 1000], ["http_timeout_s", "HTTP request time limit (seconds)", 1, 120], ["http_max_kb", "Largest HTTP answer read (KB)", 1, 4096],
+  ["hook_rate_per_min", "Webhook calls per minute", 1, 600], ["hook_max_body_kb", "Largest webhook call (KB)", 1, 4096], ["hook_wait_max_s", "Webhook wait limit (seconds)", 0, 120],
+  ["max_nodes", "Most boxes in one workflow", 10, 200], ["run_retention", "Runs kept per workflow", 5, 1000], ["http_timeout_s", "HTTP time limit (seconds)", 1, 120], ["http_max_kb", "Largest HTTP answer read (KB)", 1, 4096],
 ];
 
 export default function WorkflowSettings({ onClose }: { onClose: () => void }) {

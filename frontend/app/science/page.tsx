@@ -71,11 +71,12 @@ export default function SciencePage() {
     catch (e) { setErr((e as Error).message); }
   };
   return (
-    <div className="sci-page" data-testid="science-page">
+    <div data-testid="science-page">
+      <div className="page-head"><h2>Science Lab</h2><InfoTip id="science" /><span className="grow" />
+        {cfg && <span className="chip" title="What the safety screen does. It can be raised, never lowered.">safety: {cfg.safety_level}</span>}</div>
+      <p className="page-sub">Open data, exact calculations, and claims that carry their evidence.</p>
+      <div className="sci-page">
       <div className="sci-rail" aria-label="Investigations">
-        <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>Science Lab <InfoTip id="science" /></h2>
-          {cfg && <span className="chip" title="What the safety screen does. It can be raised, never lowered.">safety: {cfg.safety_level}</span>}</div>
-        <div className="small mut">Open data, exact calculations, and claims that carry their evidence.</div>
         <div className="row" style={{ gap: 4, flexWrap: "wrap", margin: "8px 0" }} role="group" aria-label="Filter by area">
           {[["", "All"], ...DOMAINS.map((d) => [d, DOMAIN_LABEL[d]])].map(([d, label]) => <button key={d} aria-pressed={domain === d} className={domain === d ? "acc small" : "ghost small"} onClick={() => setDomain(d)}>{label}</button>)}
         </div>
@@ -108,6 +109,7 @@ export default function SciencePage() {
         {tab === "settings" && cfg && <ScienceSettings cfg={cfg} connectors={connectors} onChange={(c, k) => { setCfg(c); setConnectors(k); }} />}
       </div>
       {del && inv && <ConfirmDelete what={`"${inv.title}" and its evidence`} onClose={() => setDel(false)} onConfirm={remove} />}
+      </div>
     </div>
   );
 }

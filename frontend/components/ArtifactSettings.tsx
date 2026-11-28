@@ -88,7 +88,7 @@ export default function ArtifactSettings() {
         <NumField label="Largest file (MB)" value={cfg.max_file_mb} min={1} max={500} onSave={(n) => save({ max_file_mb: n })} />
         <NumField label="Files collected per turn" value={cfg.max_per_turn} min={1} max={500} onSave={(n) => save({ max_per_turn: n })} />
         <NumField label="Delete after (days, 0 = keep)" value={cfg.retention_days} min={0} max={36500} onSave={(n) => save({ retention_days: n })} />
-        <label>Secret scan before a copy leaves this PC
+        <label title="Runs before a copy of a file leaves this PC for another storage.">Secret scan for copies sent away
           <select value={cfg.secret_scan} onChange={(e) => save({ secret_scan: e.target.value })}>{Object.entries(cfg.scan_modes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><InfoTip id="artifact-scan" /></label>
       </div>
       <label style={{ marginTop: 10 }}>Never collect these (one pattern per line)

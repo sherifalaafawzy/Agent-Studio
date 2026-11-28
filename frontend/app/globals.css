@@ -1626,7 +1626,7 @@ button.kpi:hover{border-color:var(--line2);background:var(--panel)}
   .tl-axis span:not(:first-child):not(:last-child){display:none}
   .tl-axis span:last-child{transform:translateX(-100%)}
   /* a field that shares a row with a button keeps a usable width, wrapping the button under it if it must */
-  .row>input.grow,.row>.grow>input{flex:1 1 180px;min-width:0}
+  .row>input.grow,.row>:not(label).grow>input{flex:1 1 180px;min-width:0}
   /* dialogs use the width they have */
   .backdrop{padding:10px;align-items:start}
   .modal{padding:18px 16px;max-height:calc(100dvh - 20px)}
@@ -1765,3 +1765,36 @@ input[type=file]::file-selector-button:hover{background:var(--panel2)}
 @media(max-width:640px){.bill-head{flex-wrap:wrap}.bill-head b{white-space:normal;overflow:visible;flex:1 1 70px;line-height:1.3}}
 /* Phone: the artifact panel sits above the Assistant button (the button covered the panel's close button); a text-and-button row wraps. */
 @media(max-width:820px){.art-detail{z-index:90}.row:has(>p.grow){flex-wrap:wrap}.row>p.grow{flex:1 1 100%}}
+/* ---- Design review, pass 4 ---- */
+/* Tool steps in a chat answer: one row per call (glyph, tool, who, a few words about the arguments, how it went); the raw call and result are in a details element. */
+.tool-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:720px}
+.tool-step{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.tool-step.failed{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.ts-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ts-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-head b{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--fg)}
+.ts-agent{font-size:12px;color:var(--mut)}
+.ts-head .pill{font-size:12px}
+.ts-args{font-size:13px;color:var(--fg2);overflow-wrap:anywhere}
+.ts-raw>summary{cursor:pointer;font-size:12px;color:var(--mut);padding:2px 0;width:fit-content;border-radius:6px}
+.ts-raw>summary:hover{color:var(--fg)}
+.ts-raw>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ts-raw pre.step{margin:4px 0 0;background:var(--code);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:8px;padding:6px 9px;max-height:220px;overflow:auto}
+.tools>summary .pill{font-size:12px;padding:0 7px}
+/* The floating Assistant button: a page's last row can always scroll clear of it. */
+.page{padding-bottom:104px}
+/* Settings below 1101px: one labelled picker instead of a sixteen-tab row that scrolled sideways. Above, the side list. */
+.settings-pick{display:none}
+@media(max-width:1100px){.settings-page>.tabs{display:none}.settings-pick{display:flex;margin:10px 0 18px;max-width:420px}.settings-pick select{font-weight:600}}
+.sci-rail>.row:first-child{margin-top:0}
+/* Form grids: columns wide enough for a label on one line (so the fields of a row share a baseline), and a multi-line field takes the whole row. */
+.grid:has(>label){grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.grid>label:has(>textarea){grid-column:1/-1}
+.grid:has(>label:only-child){grid-template-columns:minmax(0,640px)}
+/* Toasts sit above the floating Assistant button (they used to land on top of it); on a phone the button is in the top bar. */
+.toasts{bottom:72px}
+@media(max-width:820px){.toasts{bottom:18px}}
+/* An empty list beside a detail pane draws nothing (it showed as a thin empty box on Memory, Older graph). */
+.list:empty{display:none}
+.two:has(>.list:empty){grid-template-columns:minmax(0,1fr)}
+@media(max-width:1100px){.bill-head{flex-wrap:wrap}.bill-head b{white-space:normal;overflow:visible;flex:1 1 70px;line-height:1.3}}

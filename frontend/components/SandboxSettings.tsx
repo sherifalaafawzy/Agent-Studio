@@ -34,7 +34,7 @@ export default function SandboxSettings() {
       <div className="grid">
         <label>Default kind
           <select value={p.kind} aria-label="Default sandbox kind" onChange={(e) => save({ kind: e.target.value })}>{st.kinds.map((k) => <option key={k.id} value={k.id}>{k.label}{k.experimental ? " (experimental)" : ""}</option>)}</select></label>
-        <label>Memory (for example 512m or 2g)<input value={mem} aria-label="Memory" onChange={(e) => setMem(e.target.value)} onBlur={() => { if (mem !== p.memory) void save({ memory: mem }); }} /></label>
+        <label>Memory (e.g. 512m, 2g)<input value={mem} aria-label="Memory" onChange={(e) => setMem(e.target.value)} onBlur={() => { if (mem !== p.memory) void save({ memory: mem }); }} /></label>
         <label>CPUs<input value={cpus} aria-label="CPUs" onChange={(e) => setCpus(e.target.value)} onBlur={() => { if (cpus !== p.cpus) void save({ cpus }); }} /></label>
         <NumField label="Most processes" value={p.pids} min={32} max={4096} onSave={(n) => save({ pids: n })} />
       </div>

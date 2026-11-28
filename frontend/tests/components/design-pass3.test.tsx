@@ -43,13 +43,7 @@ describe("which mark a service gets", () => {
     expect(markFor("mock", "Mock (no network, no spend)")).toEqual({ kind: "glyph", name: "flask" });
   });
 
-  it("uses initials for anything else, including the brands whose marks are deliberately not bundled", () => {
-    expect(markFor("openai", "OpenAI")).toEqual({ kind: "initials", text: "Op" });
-    expect(markFor("bedrock", "Amazon Bedrock")).toEqual({ kind: "initials", text: "Am" });
-    expect(markFor("xai", "xAI (Grok)")).toEqual({ kind: "initials", text: "xA" });
-    expect(markFor("x1", "(beta)")).toEqual({ kind: "initials", text: "x1" });
-    expect(markFor(undefined, undefined)).toEqual({ kind: "initials", text: "?" });
-    expect(markFor("", "!!!")).toEqual({ kind: "initials", text: "?" });
+  it("does not bundle the marks their owners asked Simple Icons to remove", () => {
     for (const gone of ["openai", "amazonaws", "microsoft", "slack", "oracle", "playwright"]) expect(BRAND_PATHS[gone]).toBeUndefined();
   });
 
@@ -62,8 +56,8 @@ describe("which mark a service gets", () => {
 describe("the tile", () => {
   it("is decoration beside the name, the same square whatever is inside", () => {
     const { container } = render(<><BrandIcon id="github" label="GitHub" /><BrandIcon id="filesystem" label="Filesystem" size={40} /><BrandIcon id="zz" label="Zebra tools" className="x" /></>);
-    const [brand, glyph, initials] = [...container.querySelectorAll<HTMLElement>(".brand-tile")];
-    for (const t of [brand, glyph, initials]) expect(t.getAttribute("aria-hidden")).toBe("true");
+    const [brand, glyph, other] = [...container.querySelectorAll<HTMLElement>(".brand-tile")];
+    for (const t of [brand, glyph, other]) expect(t.getAttribute("aria-hidden")).toBe("true");
     expect(brand.dataset.mark).toBe("github");
     expect(brand.style.width).toBe("32px");
     expect(brand.style.height).toBe("32px");
@@ -71,10 +65,9 @@ describe("the tile", () => {
     expect(glyph.dataset.mark).toBe("folder");
     expect(glyph.style.width).toBe("40px");
     expect(glyph.querySelector("svg")!.getAttribute("fill")).toBe("none");
-    expect(initials.dataset.mark).toBe("initials");
-    expect(initials.textContent).toBe("Ze");
-    expect(initials.className).toContain("x");
-    expect(initials.querySelector("svg")).toBeNull();
+    expect(other.dataset.mark).toBe("plug");                            // nothing known: the glyph of its kind (a server by default)
+    expect(other.className).toContain("x");
+    expect(other.querySelector("svg")).not.toBeNull();
   });
 
   it("uses a brand's own colour only where it is readable on the tile, per theme", () => {

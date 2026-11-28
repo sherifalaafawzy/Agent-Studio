@@ -46,7 +46,7 @@ export default function HarnessRules() {
       <div className="grid">
         <label>Permission mode
           <select value={p.permission_mode} onChange={(e) => set("permission_mode", e.target.value)} aria-label="Permission mode">{v.modes.map((m) => <option key={m} value={m}>{MODE_TEXT[m] ?? m}</option>)}</select></label>
-        <label>Loop guard: refuse the same call after this many repeats (0 = off)
+        <label title="The same tool call with the same arguments is refused after this many repeats in one run. 0 switches the guard off.">Loop guard: repeats allowed (0 = off)
           <input type="number" min={0} max={20} value={p.loop_guard_repeats} aria-label="Loop guard repeats" onChange={(e) => set("loop_guard_repeats", Number(e.target.value))} /></label>
         <label>Max tool calls per turn
           <input type="number" min={1} max={1000} value={p.max_tool_calls_per_turn} aria-label="Max tool calls per turn" onChange={(e) => set("max_tool_calls_per_turn", Number(e.target.value))} /></label>

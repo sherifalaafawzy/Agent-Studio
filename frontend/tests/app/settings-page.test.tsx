@@ -1099,7 +1099,7 @@ describe("Settings page: Telemetry tab", () => {
 
   it("forwards everything to a collector with the headers typed, then clears the header box", async () => {
     const { calls } = await open();
-    setValue(screen.getByLabelText(/^Forward everything/), "http://localhost:4318");
+    setValue(screen.getByLabelText(/^Collector address/), "http://localhost:4318");
     setValue(screen.getByLabelText(/^Forward headers/), "Authorization: Bearer t0k");
     await userEvent.click(screen.getByRole("button", { name: "Save forwarding" }));
     await waitFor(() => expect(lastSent(calls, "PUT", "/api/otel/settings")).toEqual({
@@ -1111,7 +1111,7 @@ describe("Settings page: Telemetry tab", () => {
 
   it("saves the forwarding URL alone when no headers were typed", async () => {
     const { calls } = await open();
-    setValue(screen.getByLabelText(/^Forward everything/), "http://localhost:4318");
+    setValue(screen.getByLabelText(/^Collector address/), "http://localhost:4318");
     await userEvent.click(screen.getByRole("button", { name: "Save forwarding" }));
     await waitFor(() => expect(lastSent(calls, "PUT", "/api/otel/settings")).toEqual({ forward_url: "http://localhost:4318" }));
   });

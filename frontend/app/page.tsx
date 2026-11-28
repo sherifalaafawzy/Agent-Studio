@@ -17,6 +17,7 @@ import { buildLanes, fmtDur, RunThread, RunTimeline, type Run as TRun } from "@/
 import { IAgents, IArrowUp, ICheck, IChevron, ICopy, IFolder, ISave, IStop, ITimeline, ITool, IX, Spark } from "@/components/Icons";
 import InfoTip from "@/components/InfoTip";
 import { mainOption } from "@/lib/asks";
+import ToolSteps from "@/components/ToolSteps";
 import UiBlock from "@/components/uikit/UiBlock";
 import { PlainRichContext } from "@/components/rich/PlainContext";
 import { ArtifactList, KeepContext, ReplyContext, StatePanel, type RunState } from "@/components/RichBlocks";
@@ -533,12 +534,7 @@ function ChatPage() {
                   {m.route && <RouteNote route={m.route} />}
                   <MemoryNote events={m.memory ?? []} />
                   <GuardrailNote events={m.guardrails ?? []} />
-                  {(m.steps?.length ?? 0) > 0 && (
-                    <details className="tools">
-                      <summary><ITool size={14} />Used {m.steps!.filter((s) => s.type === "call").length} tool{m.steps!.filter((s) => s.type === "call").length === 1 ? "" : "s"}<IChevron size={13} /></summary>
-                      {m.steps!.map((s, j) => <div key={j} className={`step ${s.type === "result" ? "res" : ""}`}>{s.type === "call" ? `${s.agent} → ${s.tool}(${s.args})` : `↳ ${s.result}`}</div>)}
-                    </details>
-                  )}
+                  {(m.steps?.length ?? 0) > 0 && <ToolSteps steps={m.steps!} streaming={!!m.streaming} />}
                   {m.thinking && (
                     <details className="think-box">
                       <summary><Spark className={`spark ${m.streaming && !m.text ? "" : "still"}`} />

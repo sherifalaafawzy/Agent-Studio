@@ -65,7 +65,7 @@ function ProviderCard({ p, onSaved }: { p: Provider; onSaved: () => void }) {
   return (
     <div className="card">
       <div className="row">
-        <BrandIcon id={p.id} label={p.label} size={30} /><b>{p.label}</b>
+        <BrandIcon id={p.id} label={p.label} kind="model" size={30} /><b>{p.label}</b>
         <label style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
           <input type="checkbox" checked={!!val("enabled")} onChange={(e) => set("enabled", e.target.checked)} /> enabled
         </label>
@@ -162,7 +162,7 @@ function AcpRow({ a, onSaved }: { a: AcpCfg; onSaved: () => void }) {
   return (
     <div className="card">
       <div className="row">
-        <BrandIcon id={a.id} label={a.label} size={30} /><b>{a.label}</b>
+        <BrandIcon id={a.id} label={a.label} kind="agent" size={30} /><b>{a.label}</b>
         <span className={`pill ${a.installed ? "ok" : "bad"}`}>{a.installed ? "installed" : "not found on PATH"}</span>
         <label style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><input type="checkbox" checked={a.enabled} onChange={(e) => save({ enabled: e.target.checked })} /> enabled</label>
         <span className="grow" />
@@ -176,7 +176,7 @@ function AcpRow({ a, onSaved }: { a: AcpCfg; onSaved: () => void }) {
         <label>Max turns per session<input type="number" min={1} value={turns} onChange={(e) => setTurns(e.target.value)} /></label>
         <label>Monthly turn limit (0 = none)<input type="number" min={0} value={caps.month_turn_cap} onChange={(e) => setCaps({ ...caps, month_turn_cap: e.target.value })} /></label>
         <label>Monthly time limit, minutes (0 = none)<input type="number" min={0} value={caps.month_minutes_cap} onChange={(e) => setCaps({ ...caps, month_minutes_cap: e.target.value })} /></label>
-        <label>Monthly cost limit, USD of reported cost (0 = none)<input type="number" min={0} step="0.01" value={caps.month_cost_cap} onChange={(e) => setCaps({ ...caps, month_cost_cap: e.target.value })} /></label>
+        <label title="Counts only the cost the agent itself reports for its turns. 0 means no limit.">Monthly cost limit, USD (0 = none)<input type="number" min={0} step="0.01" value={caps.month_cost_cap} onChange={(e) => setCaps({ ...caps, month_cost_cap: e.target.value })} /></label>
         {a.month && <div className="small mut" style={{ gridColumn: "1 / -1" }}>This month: {a.month.turns} turns · {a.month.minutes} min ·{" "}
           {a.month.cost_reported_turns ? `$${Number(a.month.reported_cost ?? 0).toFixed(4)} reported by the agent` : "no cost reported (use turn/time limits for this agent)"}. Limits are checked before each turn starts.</div>}
         {a.env_keys.map((k) => (
@@ -247,7 +247,7 @@ function OtelCard() {
       <div className="grid">
         <label>Retention (days)<input type="number" min={1} value={ret} onChange={(e) => setRet(e.target.value)} onBlur={() => put({ retention_days: Number(ret) })} /></label>
         <label>This server&apos;s URL as seen by agents<input value={recv} onChange={(e) => setRecv(e.target.value)} onBlur={() => recv !== c.receiver_url && put({ receiver_url: recv })} /></label>
-        <label>Forward everything to your collector (OTLP/HTTP base URL, optional)<input value={fwd} placeholder="http://localhost:4318" onChange={(e) => setFwd(e.target.value)} /></label>
+        <label title="Everything recorded here is also forwarded to your own OpenTelemetry collector at this OTLP/HTTP base address. Leave empty to keep it on this PC.">Collector address (OTLP/HTTP, optional)<input value={fwd} placeholder="http://localhost:4318" onChange={(e) => setFwd(e.target.value)} /></label>
         <label>Forward headers (Name: value per line — write-only{c.forward_header_names.length ? `; stored: ${c.forward_header_names.join(", ")}` : ""})
           <textarea rows={2} value={hdrs} placeholder="Authorization: Bearer …" onChange={(e) => setHdrs(e.target.value)} /></label>
       </div>
@@ -417,6 +417,11 @@ export default function SettingsPage() {
           {k === "providers" && <span className="count">{ps.filter((p) => p.enabled).length}/{ps.length}</span>}
           {k === "external" && <span className="count">{acp.filter((a) => a.installed).length}/{acp.length}</span>}</button>))}</div>
 
+      <label className="settings-pick">Section
+        <select value={tab} aria-label="Settings section" onChange={(e) => go(e.target.value as typeof tab)}>
+          {TABS.map(([k, label]) => <option key={k} value={k}>{label}{k === "providers" ? ` (${ps.filter((p) => p.enabled).length}/${ps.length} on)` : k === "external" ? ` (${acp.filter((a) => a.installed).length}/${acp.length} installed)` : ""}</option>)}
+        </select></label>
+
       <div className="settings-body">
       {tab === "providers" && (<>
         <p className="page-sub">Each provider has its own hard spend cap: a call is refused <b>before</b> it is sent if its worst-case cost (estimated input + the full max output) would exceed what is left. Pro / Flash are the models agents resolve their tier to.</p>
@@ -424,7 +429,7 @@ export default function SettingsPage() {
           <div className="list">{ps.map((p) => (
             <div key={p.id} className={`li ${selP === p.id && !adding ? "on" : ""}`} onClick={() => { setAdding(false); setSelP(p.id); }}>
               <span className={`dot ${p.enabled && (p.auth_ready || p.kind === "mock") ? "ok" : p.enabled ? "bad" : ""}`} />
-              <BrandIcon id={p.custom ? "custom" : p.id} label={p.label} size={24} /><span className="t" title={p.label}>{p.label}</span><span className="s">{p.custom ? "custom · " : ""}{p.enabled ? `$${Number(p.cap_usd).toFixed(2)}` : "off"}</span></div>))}
+              <BrandIcon id={p.custom ? "custom" : p.id} label={p.label} kind="model" size={24} /><span className="t" title={p.label}>{p.label}</span><span className="s">{p.custom ? "custom · " : ""}{p.enabled ? `$${Number(p.cap_usd).toFixed(2)}` : "off"}</span></div>))}
             <button style={{ marginTop: 8, width: "100%" }} onClick={() => { if (confirmDiscard()) setAdding(true); }}>+ Add OpenAI-compatible endpoint</button></div>
           <div style={{ minWidth: 0 }}>{adding ? <CustomEndpointForm onCancel={() => setAdding(false)} onCreated={(id) => { setAdding(false); setSelP(id); load(); }} />
             : prov && (prov.custom ? <CustomProviderCard key={prov.id} p={prov} onSaved={load} onDeleted={() => { setSelP(""); load(); }} /> : <ProviderCard key={prov.id} p={prov} onSaved={load} />)}</div>
@@ -518,7 +523,7 @@ export default function SettingsPage() {
             {acp.map((a) => (
               <div key={a.id} className={`li ${selA === a.id ? "on" : ""}`} onClick={() => setSelA(a.id)}>
                 <span className={`dot ${a.installed && a.enabled ? "ok" : a.installed ? "" : "bad"}`} />
-                <BrandIcon id={a.id} label={a.label} size={24} /><span className="t" title={a.label}>{a.label}</span><span className="s">{!a.installed ? "not installed" : a.enabled ? "" : "off"}</span></div>))}
+                <BrandIcon id={a.id} label={a.label} kind="agent" size={24} /><span className="t" title={a.label}>{a.label}</span><span className="s">{!a.installed ? "not installed" : a.enabled ? "" : "off"}</span></div>))}
             <div className={`li ${selA === "__add" ? "on" : ""}`} onClick={() => setSelA("__add")}><span className="t" style={{ color: "var(--acc-text)" }}>+ Add custom agent</span></div>
           </div>
           <div>{selA === "__add" ? <AddAcp onSaved={load} /> : ext && <AcpRow key={ext.id + ext.command + ext.args.join()} a={ext} onSaved={load} />}</div>
