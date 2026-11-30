@@ -267,6 +267,16 @@ describe("Sidebar: collapse and theme", () => {
     expect(document.querySelector("aside.sb")).toHaveClass("min");
   });
 
+  it("opens the documentation beside the screen from the sidebar foot", async () => {
+    withSessions([]);
+    render(<Nav />);
+    const heard = vi.fn();
+    window.addEventListener("as:docs", heard);
+    await userEvent.click(screen.getByRole("button", { name: /documentation/i }));
+    expect(heard).toHaveBeenCalledTimes(1);
+    window.removeEventListener("as:docs", heard);
+  });
+
   it("cycles system, light, dark and persists the theme", async () => {
     withSessions([]);
     render(<Nav />);

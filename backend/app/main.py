@@ -77,6 +77,7 @@ from .workflows.core import WorkflowStore
 from .workflows.hooks import HookStore
 from .workflows.schedule import Scheduler
 from .notifications import NotificationStore, register as register_notifications
+from .theme import register as register_theme
 from .workflows.engine import Runner
 from .workflows.sources import OpenApiSources
 from .harness.policy_api import register as register_harness
@@ -1497,6 +1498,7 @@ def create_app(state: State | None = None) -> FastAPI:
     register_guardrails(app)  # /api/guardrails/*: safety models and cloud services that check inputs, outputs and tool calls
     register_evals(app)       # /api/evals/*: test sets, runs, exports (promptfoo, Inspect, DeepEval, Ragas, CSV, JSONL)
     register_notifications(app)   # /api/notifications: the bell (list, read, delete)
+    register_theme(app)           # /api/theme: the look (Claude, OpenAI, custom colours and fonts)
     register_security(app)    # /api/security/* (scorecard) and /api/redteam/* (red-team runners)
     register_artifacts(app)   # /api/artifacts/*: files agents produced, storages, search, preview, download
     register_apps(app)        # /api/apps/*: apps agents build with you (files, versions, run, export, git)

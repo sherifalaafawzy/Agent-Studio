@@ -31,6 +31,7 @@ import IdentitySettings from "@/components/IdentitySettings";
 import RuntimeSettings from "@/components/RuntimeSettings";
 import SandboxSettings from "@/components/SandboxSettings";
 import DataSources from "@/components/DataSources";
+import ThemeSettings from "@/components/ThemeSettings";
 import { BackupPanel, NumField, ResetLink, SettingsSearch, useRegistry } from "@/components/SettingsKit";
 import { confirmDiscard, useDirty } from "@/lib/dirty";
 import BrandIcon from "@/components/BrandIcon";
@@ -268,8 +269,8 @@ function OtelCard() {
   );
 }
 
-type Tab = "providers" | "local" | "auto" | "harness" | "external" | "voice" | "telemetry" | "assistant" | "discovery" | "memory" | "security" | "artifacts" | "access" | "runtimes" | "data" | "backup";
-const TABS: [Tab, string][] = [["providers", "Model providers"], ["local", "Local models"], ["auto", "Auto"], ["harness", "Agents & sandbox"], ["external", "External agents"], ["voice", "Voice"], ["telemetry", "Telemetry"], ["assistant", "Assistant"], ["discovery", "Discovery & AI-BOM"], ["memory", "Memory"], ["security", "Security"], ["artifacts", "Artifacts"], ["access", "API & A2A"], ["runtimes", "Runtimes"], ["data", "Data sources"], ["backup", "Backup & history"]];
+type Tab = "providers" | "local" | "auto" | "harness" | "external" | "voice" | "telemetry" | "assistant" | "discovery" | "memory" | "security" | "artifacts" | "access" | "runtimes" | "data" | "appearance" | "backup";
+const TABS: [Tab, string][] = [["providers", "Model providers"], ["local", "Local models"], ["auto", "Auto"], ["harness", "Agents & sandbox"], ["external", "External agents"], ["voice", "Voice"], ["telemetry", "Telemetry"], ["assistant", "Assistant"], ["discovery", "Discovery & AI-BOM"], ["memory", "Memory"], ["security", "Security"], ["artifacts", "Artifacts"], ["access", "API & A2A"], ["runtimes", "Runtimes"], ["data", "Data sources"], ["appearance", "Appearance"], ["backup", "Backup & history"]];
 
 /** The side agent (AG-UI helper): on/off, and which provider and model it runs on. */
 function AssistantCard({ s, ps, onSave }: { s: any; ps: Provider[]; onSave: (patch: Record<string, unknown>) => Promise<void> }) {
@@ -543,6 +544,7 @@ export default function SettingsPage() {
         <GuardrailSettings />
         <IdentitySettings />
       </>)}
+      {tab === "appearance" && <ThemeSettings />}
       {tab === "backup" && <BackupPanel onChanged={reloadAll} />}
 
       {tab === "telemetry" && (<>

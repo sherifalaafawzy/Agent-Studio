@@ -27,7 +27,7 @@ export default function ContextMeter({ sid, info, busy, onSummarized }: { sid?: 
   }, []);
   if (!sid || !info) return null;
   const pct = Math.min(100, info.percent);
-  const color = info.level === "critical" ? "var(--bad)" : info.level === "warn" ? "var(--warn)" : "var(--viz-1, #2a78d6)";
+  const color = info.level === "critical" ? "var(--bad)" : info.level === "warn" ? "var(--warn)" : "var(--viz-1)";
   const r = 9, c = 2 * Math.PI * r;
   async function summarize() {
     setWorking(true);

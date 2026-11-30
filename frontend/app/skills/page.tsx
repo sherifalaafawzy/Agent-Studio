@@ -109,8 +109,8 @@ export default function SkillsPage() {
                 <datalist id="skill-groups">{groupNames.map((g) => <option key={g} value={g} />)}</datalist></label>
               <label style={{ marginTop: 10 }}>Use this skill when…<input value={draft.description} placeholder="the user asks to cut a release or bump versions" onChange={(e) => setDraft({ ...draft, description: e.target.value })} /></label>
               <label style={{ marginTop: 10 }}>Instructions (Markdown)</label>
-              {preview ? <div className="card" style={{ marginTop: 6, boxShadow: "none", fontFamily: "var(--serif)", fontSize: 16 }}><Markdown text={draft.body} /></div>
-                : <textarea rows={14} style={{ width: "100%", marginTop: 6, fontFamily: "var(--mono)", fontSize: 13 }} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />}
+              {preview ? <div className="card" style={{ marginTop: 6, boxShadow: "none", fontFamily: "var(--serif)", fontSize: "calc(16px*var(--fk))" }}><Markdown text={draft.body} /></div>
+                : <textarea rows={14} style={{ width: "100%", marginTop: 6, fontFamily: "var(--mono)", fontSize: "calc(13px*var(--fk))" }} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />}
               <div style={{ marginTop: 12 }} className="small mut">MCP servers this skill brings along</div>
               <div className="row" style={{ marginTop: 6 }}>{mcp.map((m) => (
                 <label key={m.id} style={{ flexDirection: "row", gap: 6, alignItems: "center", color: "var(--fg2)" }}>
@@ -121,7 +121,7 @@ export default function SkillsPage() {
             </div>
           ) : detail ? (
             <div className="card">
-              <div className="card-head"><IBook /><b style={{ fontFamily: "var(--serif)", fontSize: 24, fontWeight: 500 }}>{detail.name}</b>
+              <div className="card-head"><IBook /><b style={{ fontFamily: "var(--serif)", fontSize: "calc(24px*var(--fk))", fontWeight: 500 }}>{detail.name}</b>
                 <span className={`pill ${detail.source === "builtin" ? "" : "acc"}`}>{detail.source === "builtin" ? "built-in" : "yours / agent-made"}</span><span className="grow" />
                 <div className="sk-actions">
                   <button className="icon-btn" title={detail.source === "builtin" ? "Duplicate to customise" : "Duplicate"} onClick={() => duplicate(detail.name)}><ICopy size={15} /></button>
@@ -137,7 +137,7 @@ export default function SkillsPage() {
                 <span>Brings MCP</span><span>{detail.mcp.length ? detail.mcp.join(", ") : "—"}</span>
                 <span>Used by</span><span className="sk-used">{detail.used_by?.length ? detail.used_by.map((a) => <span key={a} className="pill">{a}</span>) : "no agent yet"}</span>
               </div>
-              <div style={{ borderTop: "1px solid var(--line)", marginTop: 12, paddingTop: 14, fontFamily: "var(--serif)", fontSize: 16, lineHeight: 1.7 }}>
+              <div style={{ borderTop: "1px solid var(--line)", marginTop: 12, paddingTop: 14, fontFamily: "var(--serif)", fontSize: "calc(16px*var(--fk))", lineHeight: 1.7 }}>
                 <Markdown text={detail.body ?? ""} /></div>
             </div>
           ) : <div className="empty">Select a skill, or create one.</div>}

@@ -24,7 +24,7 @@ export type Result = { ok: boolean; error?: string; horizon?: number; n_context?
 
 const POLL_MS = 2000;
 const mb = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)} GB` : `${Math.round(n)} MB`);
-const COLORS = ["#4f7fd9", "#e0794f", "#2aa58f", "#d9a43a", "#8a66d2", "#d0574f", "#3d9fcc", "#5aa452"];
+const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `var(--viz-${i})`);       // the theme's own chart colours
 const LICENCE_TONE = { yes: "ok", restricted: "warn", no: "bad" } as const;
 const LICENCE_TEXT = { yes: "commercial use OK", restricted: "commercial use limited", no: "non-commercial only" } as const;
 const SAMPLE = Array.from({ length: 72 }, (_, i) => Math.round((100 + i * 0.6 + 12 * Math.sin((i / 24) * 2 * Math.PI)) * 10) / 10).join(", ");
@@ -258,7 +258,7 @@ export default function TimeSeriesPanel({ onChange }: { onChange: () => void }) 
             {s.install.steps.map((st) => <li key={st.id} data-step={st.id} data-status={st.status}>{{ done: "✓", running: "…", failed: "✗", pending: "○" }[st.status]} {st.label}{st.size_mb ? ` · ~${mb(st.size_mb)}` : ""}</li>)}
           </ul>
           <div style={{ height: 6, borderRadius: 3, background: "var(--line)", marginTop: 8 }} role="progressbar" aria-valuenow={s.install.percent} aria-valuemin={0} aria-valuemax={100}>
-            <div style={{ height: 6, borderRadius: 3, background: "var(--acc, #4f7fd9)", width: `${s.install.percent}%` }} /></div>
+            <div style={{ height: 6, borderRadius: 3, background: "var(--acc)", width: `${s.install.percent}%` }} /></div>
           <div className="small mut" style={{ marginTop: 4 }}>{s.install.percent}% · {s.install.progress_text}. You can leave this page; it keeps running.</div>
           {s.install.log_tail.length > 0 && <pre className="small err-raw" style={{ maxHeight: 120, overflow: "auto" }}>{s.install.log_tail.join("\n")}</pre>}
         </div>)}

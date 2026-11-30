@@ -15,9 +15,10 @@ export default function useColors(): Colors {
   const [c, setC] = useState<Colors>(readColors);
   useEffect(() => {
     const update = () => setC(readColors());
-    const mo = new MutationObserver(update); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const mo = new MutationObserver(update); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-skin", "style"] });
+    window.addEventListener("as-theme", update);
     const mq = window.matchMedia?.("(prefers-color-scheme: dark)"); mq?.addEventListener?.("change", update);
-    return () => { mo.disconnect(); mq?.removeEventListener?.("change", update); };
+    return () => { mo.disconnect(); window.removeEventListener("as-theme", update); mq?.removeEventListener?.("change", update); };
   }, []);
   return c;
 }

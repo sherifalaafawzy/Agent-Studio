@@ -173,6 +173,13 @@ Agent Studio can describe itself in standard formats. Everything is read-only un
 - **Settings** (`/settings/`): every setting is described once in `backend/app/settings_registry.py`; `docs/SETTINGS.md` is generated from it
   (`python -m app.settings_doc --write`). The page has a search box, per-setting reset, an unsaved-changes guard, and *Backup & history*
   (export / import with a preview, reset all, what changed). Secrets are never exported or imported.
+- **Appearance** (Settings > Appearance): three looks (**Claude**, the default; **OpenAI**, a neutral original design with a green accent; **Custom**),
+  each in light, dark or following the computer. Custom takes five colours per mode (the hover, soft and muted shades are derived and kept readable),
+  optional status colours, a font for the interface, titles and code (names of fonts already installed: nothing is downloaded), text size and corner
+  roundness, with a live preview, a WCAG AA readability table, theme export/import and reset. It applies at once, with no flash on load, and is saved in
+  the settings (`ui_theme`, included in a settings export; `GET/PUT /api/theme`). The code is `frontend/lib/theme.ts` and `backend/app/theme.py`; every
+  colour, text size and corner in the stylesheet goes through a token, and `frontend/tests/lib/theme-tokens.test.ts` fails if one bypasses it.
+  `frontend/scripts/theme-audit.mjs` measures every page in every look (contrast, overflow, touch targets, console errors).
 - **Memory** (`/memory/`): kinds (facts, past chats, people and things, how-tos, project notes, working memory), scopes (agent, user, workspace,
   global), a review queue, per-memory provenance, export/import, forget-by-description. Backends: SQLite on this PC (default), a knowledge-base vector
   store, Vertex AI Memory Bank, Bedrock AgentCore Memory, or your own Mem0 server. Cloud backends are opt-in and say that memory text leaves the PC.

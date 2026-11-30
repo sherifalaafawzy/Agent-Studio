@@ -2233,6 +2233,8 @@ export const DOC_PAGES: DocPage[] = [
    "artifacts",
    "runtimes",
    "data sources",
+   "appearance",
+   "theme",
    "backup"
   ],
   "intro": "**Settings** is where everything is switched on and tuned. Every setting is described once in the app's settings registry, and a full generated list is in `docs/SETTINGS.md` in the repository.\n\n![Settings: model providers](shot:settings-providers)",
@@ -2334,6 +2336,12 @@ export const DOC_PAGES: DocPage[] = [
     "body": "Read-only connections: SQLite, PostgreSQL, MySQL or MariaDB, Databricks, Snowflake, BigQuery and Salesforce. A SQL guard, read-only sessions, row, size and time limits, optional masking of personal data and an audit log. Tick the sources each agent may read in its editor."
    },
    {
+    "id": "appearance",
+    "level": 2,
+    "heading": "Appearance",
+    "body": "Choose the Claude look, the OpenAI look or your own colours and fonts, in light or dark. See [Appearance and themes](doc:appearance)."
+   },
+   {
     "id": "backup-and-history",
     "level": 2,
     "heading": "Backup and history",
@@ -2343,7 +2351,72 @@ export const DOC_PAGES: DocPage[] = [
   "shots": [
    "settings-providers"
   ],
-  "words": 510
+  "words": 533
+ },
+ {
+  "slug": "appearance",
+  "title": "Appearance and themes",
+  "section": "Reference",
+  "order": 91,
+  "summary": "Choose the Claude look, the OpenAI look or your own colours and fonts, in light or dark.",
+  "routes": [
+   "/settings/"
+  ],
+  "tags": [
+   "appearance",
+   "theme",
+   "themes",
+   "colours",
+   "colors",
+   "fonts",
+   "dark mode",
+   "light mode",
+   "custom",
+   "contrast",
+   "accessibility",
+   "text size",
+   "corners",
+   "claude",
+   "openai"
+  ],
+  "intro": "**Settings > Appearance** changes how Agent Studio looks. Everything shows at once and is remembered, also after you restart the app.\n\n![Appearance settings: the three looks](shot:appearance-skins)",
+  "sections": [
+   {
+    "id": "pick-a-look",
+    "level": 2,
+    "heading": "Pick a look",
+    "body": "- **Claude** is the default: warm paper tones, a terracotta accent and serif titles.\n- **OpenAI** is clean and neutral, with a green accent, sans-serif titles and tighter corners. It is an original design in that spirit: it uses no logos or fonts that belong to anyone else.\n- **Custom** is yours: you choose the colours and fonts.\n\n**Light or dark** is a separate choice (follow my computer, light, or dark) and works with every look. The small sun and moon button at the foot of the sidebar changes the same setting."
+   },
+   {
+    "id": "make-your-own",
+    "level": 2,
+    "heading": "Make your own",
+    "body": "Choose **Custom** and you get:\n\n1. **Colours.** Five per mode: page background, cards and panels, text, borders and the accent. Use the colour picker or type a hex value such as `#2563eb`. The hover, soft and muted shades, and the text colour that sits on the accent, are worked out for you. Light and dark are separate sets: switch between **Light colours** and **Dark colours** to edit each. **Start from Claude** or **Start from OpenAI** copies one of the built-in palettes as a starting point.\n2. **Success, warning and error colours** are optional. Leave them alone and the defaults are used.\n3. **Fonts.** One for the interface, one for titles and one for code. Type the name of a font that is **already installed on this PC**, or several separated by commas. Nothing is ever downloaded, so it works offline and nothing leaves your computer. If none of the fonts is found, a plain serif, sans-serif or monospace font is used instead.\n4. **Text size** (small, medium, large) and **corners** (sharp, default, round).\n\nThe **Preview** shows a sample card, buttons, a chart, a table and a code block in the colours you are editing, even when you are editing dark colours while the app is light.\n\n![Custom colours with the readability check](shot:appearance-custom)"
+   },
+   {
+    "id": "the-readability-check",
+    "level": 2,
+    "heading": "The readability check",
+    "body": "Below the colours, **Readability** measures your choices the way the web accessibility guidelines (WCAG AA) do: 4.5 to 1 for normal text, 3 to 1 for large text and controls. It only **warns**; it never stops you. Secondary text, link colours and status text are nudged automatically until they are readable, but your own text colour, background and accent are kept exactly as you picked them."
+   },
+   {
+    "id": "share-a-theme",
+    "level": 2,
+    "heading": "Share a theme",
+    "body": "**Export theme file** saves your colours, font names, size and corners as a small file. **Import** reads one back, from a file or pasted text. The file is checked field by field: only the known fields are accepted, fonts must be plain names, and nothing in it is ever run.\n\nYour look is part of a settings export (**Settings > Backup and history**) too. It contains no secrets."
+   },
+   {
+    "id": "good-to-know",
+    "level": 2,
+    "heading": "Good to know",
+    "body": "- **Reset appearance** goes back to Claude with light/dark following your computer. Your custom colours are kept until you press **Reset custom to defaults**.\n- Charts, maps and the Science Lab take their colours from the look you chose. Colours that tell things apart (one agent from another in a run, the lanes of a timeline) stay the same in every look so they keep meaning the same thing.\n- Apps you build with an agent have their own theme, separate from this one.\n- If the look could not be saved on this PC (the server is not running), it still applies here and a message says so."
+   }
+  ],
+  "shots": [
+   "appearance-skins",
+   "appearance-custom"
+  ],
+  "words": 593
  },
  {
   "slug": "providers",
@@ -2885,6 +2958,18 @@ export const DOC_SHOTS: DocShot[] = [
   "id": "discovery",
   "alt": "Discovery and AI-BOM",
   "file": "discovery.webp",
+  "mobile": false
+ },
+ {
+  "id": "appearance-skins",
+  "alt": "Appearance settings: the Claude, OpenAI and Custom looks and the light, dark or follow my computer choice",
+  "file": "appearance-skins.webp",
+  "mobile": false
+ },
+ {
+  "id": "appearance-custom",
+  "alt": "Custom colours: five colour boxes and the readability table",
+  "file": "appearance-custom.webp",
   "mobile": false
  },
  {

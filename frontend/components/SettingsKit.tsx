@@ -70,10 +70,10 @@ export function ResetLink({ sk, reg, onReset }: { sk: string; reg: RegSetting | 
 export function SettingsSearch({ reg, tabs, go }: { reg: Registry | null; tabs: [string, string][]; go: (tab: string, key: string) => void }) {
   const [q, setQ] = useState("");
   const hits = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t || !reg) return [];
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);       // every word has to match somewhere, in any order ("dark mode" finds Appearance)
+    if (!words.length || !reg) return [];
     const label = (tab: string) => tabs.find(([k]) => k === tab)?.[1] ?? tab;
-    return reg.settings.filter((s) => !s.internal && s.tab && (`${s.label} ${s.effect} ${s.key} ${label(s.tab)}`).toLowerCase().includes(t)).slice(0, 8)
+    return reg.settings.filter((s) => { const hay = `${s.label} ${s.effect} ${s.key} ${label(s.tab)}`.toLowerCase(); return !s.internal && s.tab && words.every((w) => hay.includes(w)); }).slice(0, 8)
       .map((s) => ({ s, tab: label(s.tab) }));
   }, [q, reg, tabs]);
   return (

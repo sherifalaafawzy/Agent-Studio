@@ -35,6 +35,8 @@
     { "id": "security", "alt": "Security: the scorecard", "route": "/security/" },
     { "id": "evals", "alt": "Evaluations", "route": "/evals/" },
     { "id": "discovery", "alt": "Discovery and AI-BOM", "route": "/discovery/" },
+    { "id": "appearance-skins", "alt": "Appearance settings: the Claude, OpenAI and Custom looks and the light, dark or follow my computer choice", "route": "/settings/", "actions": [{ "waitFor": "[data-tour=settings-tabs]" }, { "clickText": "Appearance" }, { "waitFor": "[data-testid=theme-settings]" }, { "wait": 600 }], "clip": "[data-testid=theme-settings]" },
+    { "id": "appearance-custom", "alt": "Custom colours: five colour boxes and the readability table", "route": "/settings/", "actions": [{ "waitFor": "[data-tour=settings-tabs]" }, { "clickText": "Appearance" }, { "waitFor": "[data-testid=theme-settings]" }, { "eval": "document.querySelector('[data-skin-option=custom]').click()" }, { "wait": 900 }, { "scrollTo": "[data-testid=theme-custom]" }, { "wait": 400 }], "clip": "[data-testid=theme-custom]" },
     { "id": "settings-providers", "alt": "Settings: model providers", "route": "/settings/", "actions": [{ "waitFor": "[data-tour=settings-tabs]" }, { "clickContains": "Anthropic" }, { "wait": 700 }] },
     { "id": "settings-assistant", "alt": "Settings: the assistant", "route": "/settings/", "actions": [{ "waitFor": "[data-tour=settings-tabs]" }, { "clickContains": "Assistant" }, { "wait": 900 }] },
     { "id": "assistant-panel", "alt": "The assistant panel open beside the screen", "route": "/mcp/", "actions": [{ "waitFor": "[data-tour=mcp-list]" }, { "click": ".sa-fab" }, { "wait": 600 }] },

@@ -163,13 +163,16 @@ SETTINGS: tuple[Setting, ...] = (
     _s("workflow_config", "Workflow settings", "harness", "blob", {}, "Whether the Webhook box can be called from outside (off until you switch it on), how often and how large, how many boxes a workflow may have, how many finished runs are kept, and what the HTTP request box may reach.", "wf-settings",
        where="Workflows > Settings"),
     _s("workflow_secrets", "Workflow credentials", "harness", "secret", "", "Tokens and keys the HTTP request box signs in with, kept apart from the workflows (write-only).", "wf-settings", where="Workflows > Settings"),
+    # ---- Appearance (blob owned by app/theme.py; the browser computes the colours, the server validates and keeps them)
+    _s("ui_theme", "Appearance", "appearance", "blob", {}, "Which theme the app wears (Claude, OpenAI or your own colours and fonts), light mode, dark mode or follow the computer, and the custom colours, fonts, text size and corner roundness.", "appearance",
+       where="Appearance"),
     _s("ocsf_secrets", "Security export credentials", "telemetry", "secret", "", "Tokens for HTTPS / S3 sinks (write-only).", "ocsf", where="Telemetry > Security export"),
 )
 
 BY_KEY: dict[str, Setting] = {s.key: s for s in SETTINGS}
 SECRET_KEYS = frozenset(s.key for s in SETTINGS if s.secret)
 INTERNAL_KEYS = frozenset(s.key for s in SETTINGS if s.internal)
-TABS = ("providers", "local", "auto", "harness", "external", "voice", "telemetry", "assistant", "discovery", "memory", "security", "artifacts", "access", "runtimes", "data", "backup")
+TABS = ("providers", "local", "auto", "harness", "external", "voice", "telemetry", "assistant", "discovery", "memory", "security", "artifacts", "access", "runtimes", "data", "appearance", "backup")
 
 
 class SettingError(ValueError):

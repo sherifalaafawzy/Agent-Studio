@@ -20,7 +20,7 @@ export function SafeLink({ url, children }: { url: unknown; children?: ReactNode
   const href = safeUrl(url);
   if (!href) return <>{children ?? str(url, 80)}</>;
   const external = /^https:/i.test(href);
-  return <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children ?? href}</a>;
+  return <a className="uc-link" href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{children ?? href}</a>;
 }
 
 /** An image from this app only (an artifact or an embedded picture). */

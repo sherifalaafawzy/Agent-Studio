@@ -2,7 +2,7 @@
 // Dev (`npm run dev:desktop`): loads the Next dev server; the API is started by the root dev script.
 // Installed: starts the bundled Python server (resources/studio) on a free loopback port. That server also serves the
 // static UI, so the window loads http://127.0.0.1:<port>/ (one origin: no CORS exception, no `null` origin).
-const { app, BrowserWindow, shell, dialog, session } = require("electron");
+const { app, BrowserWindow, shell, dialog, session, nativeTheme } = require("electron");
 const { spawn, execFile } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
@@ -93,7 +93,7 @@ function stopSidecar() {
 }
 
 function splashHtml(msg) {
-  return "data:text/html;charset=utf-8," + encodeURIComponent(`<!doctype html><html><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
+  return "data:text/html;charset=utf-8," + encodeURIComponent(`<!doctype html><html><head><style>@media (prefers-color-scheme:dark){body{background:#262624!important;color:#f2f0e9!important}#hint{color:#a8a497!important}#log{color:#8f8b80!important}}</style></head><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;
     background:#f5f1ea;color:#2b2722;font:15px system-ui,sans-serif"><div style="text-align:center;max-width:560px;padding:0 24px">
     <div style="font:600 22px Georgia,serif;margin-bottom:10px">Agent Studio</div>
     <div id="msg">${msg}</div>
@@ -156,7 +156,7 @@ function saveState() {
 
 function createWindow() {
   const st = loadState();
-  win = new BrowserWindow({ ...st, minWidth: 900, minHeight: 600, title: "Agent Studio", backgroundColor: "#f5f1ea", show: true,
+  win = new BrowserWindow({ ...st, minWidth: 900, minHeight: 600, title: "Agent Studio", backgroundColor: nativeTheme.shouldUseDarkColors ? "#262624" : "#f5f1ea", show: true,
     icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
   if (st.maximized) win.maximize();

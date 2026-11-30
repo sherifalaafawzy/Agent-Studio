@@ -75,7 +75,7 @@ export default function LegacyGraph() {
         <div>
           {!sel ? <div className="empty">Pick a memory to see its facts and links.</div> : (
             <div className="card">
-              <div className="row"><b style={{ fontFamily: "var(--serif)", fontSize: 20, fontWeight: 500 }}>{sel.name}</b>
+              <div className="row"><b style={{ fontFamily: "var(--serif)", fontSize: "calc(20px*var(--fk))", fontWeight: 500 }}>{sel.name}</b>
                 <span className="pill">{sel.entityType}</span><span className="grow" />
                 {draft === null && <button className="icon-btn" title="Edit facts" onClick={() => setDraft([...sel.observations])}><IEdit size={15} /></button>}
                 <button className="icon-btn" title="Forget" onClick={() => forget(sel.name)}><ITrash size={15} /></button></div>

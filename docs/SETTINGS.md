@@ -150,6 +150,12 @@ Every change is recorded in **Settings → Backup & history** (secret values are
 | `datasource_secrets` (secret) — Data source credentials | Data sources | (none) | write-only | Passwords, tokens and keys for the data sources (write-only). | server |
 | `data_products` — Data products | Discovery > Data products | empty | managed by its own page | Named, owned and classified descriptions of what is in a data source; they appear in the AI-BOM and the discovery catalog. | server |
 
+## Appearance
+
+| Setting | Where | Default | Allowed | What it does | Enforced |
+|---|---|---|---|---|---|
+| `ui_theme` — Appearance | Appearance | empty | managed by its own page | Which theme the app wears (Claude, OpenAI or your own colours and fonts), light mode, dark mode or follow the computer, and the custom colours, fonts, text size and corner roundness. | server |
+
 ## Bookkeeping (not editable)
 
 - `voice_chars_month` — Bookkeeping for the monthly cap.

@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
+import { getTheme, loadLocal, setMode, setTheme as setThemeNow, subscribeTheme, type Mode } from "@/lib/theme";
 import { IAgents, IBook, IChat, ICoin, IGear, IGrid, IHelp, ISetup, IKnowledge, IMonitor, IMoon, IPlug, IPlus, IPulse, IServer, ISide, ISun, ITimeline, IX, Spark, IBrain, IShield, ICatalog, ILock, IFlask, IMic, IArchive, IFlow, IApp, IAtom } from "./Icons";
 import { startTour } from "./TourRunner";
 import NotificationBell from "@/components/NotificationBell";
@@ -88,13 +89,7 @@ function Palette({ rows }: { rows: Row[] }) {
 }
 
 type Row = { id: string; title: string; agent: string | null; provider: string; updated: number; running?: boolean };
-type Theme = "system" | "light" | "dark";
-
-function applyTheme(t: Theme) {
-  const el = document.documentElement;
-  if (t === "system") el.removeAttribute("data-theme"); else el.setAttribute("data-theme", t);
-  try { localStorage.setItem("as-theme", t); } catch { /* storage may be blocked */ }
-}
+type Theme = Mode;
 
 function SidebarInner() {
   const path = usePathname() ?? "/";
@@ -103,13 +98,15 @@ function SidebarInner() {
   const current = path === "/" ? sp.get("s") : null;
   const [rows, setRows] = useState<Row[]>([]);
   const [min, setMin] = useState(false);
-  const [theme, setTheme] = useState<Theme>("system");
+  const theme: Theme = useSyncExternalStore(subscribeTheme, () => getTheme().mode, () => "system");
   const [online, setOnline] = useState<boolean | null>(null);
 
   const load = useCallback(() => api<Row[]>("/api/chat/sessions?limit=60").then((r) => { setRows(r); setOnline(true); }).catch(() => setOnline(false)), []);
   useEffect(() => {
     load();
-    try { setTheme((localStorage.getItem("as-theme") as Theme) || "system"); setMin(localStorage.getItem("as-sb-min") === "1"); } catch { /* ignore */ }
+    const remembered = loadLocal();
+    if (remembered) setThemeNow({ ...getTheme(), ...remembered }, false);       // the layout's runtime also asks the server; this shows what the browser knows at once
+    try { setMin(localStorage.getItem("as-sb-min") === "1"); } catch { /* ignore */ }
     const on = () => load();
     window.addEventListener("as:sessions", on);
     const t = setInterval(load, 20000);
@@ -120,7 +117,7 @@ function SidebarInner() {
   useEffect(() => { document.querySelector<HTMLElement>(".sb-nav .sb-link.on")?.scrollIntoView?.({ block: "nearest" }); }, [path]);
 
   const toggleMin = () => setMin((m) => { try { localStorage.setItem("as-sb-min", m ? "0" : "1"); } catch { /* ignore */ } return !m; });
-  const cycleTheme = () => { const n: Theme = theme === "system" ? "light" : theme === "light" ? "dark" : "system"; setTheme(n); applyTheme(n); };
+  const cycleTheme = () => { const n: Theme = theme === "system" ? "light" : theme === "light" ? "dark" : "system"; setMode(n); };
 
   async function del(id: string, e: React.MouseEvent) {
     e.preventDefault(); e.stopPropagation();

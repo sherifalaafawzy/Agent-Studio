@@ -25,8 +25,8 @@ export function PullRow({ s, onCancel, onRetry }: { s: PullState; onCancel?: () 
         <div><b>Downloading {s.model}</b> ({size}, {s.where})
           {s.percent != null ? ` · ${s.percent}%` : " · starting…"}{s.speed_bps ? ` · ${gb(s.speed_bps)}/s` : ""}{s.eta_s ? ` · ${eta(s.eta_s)}` : ""}</div>
         <div role="progressbar" aria-label={`Downloading ${s.model}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={s.percent ?? 0}
-          style={{ height: 6, background: "var(--line, #ddd)", borderRadius: 3, margin: "4px 0", overflow: "hidden" }}>
-          <div style={{ width: `${s.percent ?? 2}%`, height: "100%", background: "var(--acc, #c15f3c)" }} />
+          style={{ height: 6, background: "var(--line)", borderRadius: 3, margin: "4px 0", overflow: "hidden" }}>
+          <div style={{ width: `${s.percent ?? 2}%`, height: "100%", background: "var(--acc)" }} />
         </div>
         {s.licence && <div className="mut">Licence: {s.licence}. It is downloaded once and kept on {s.where === "on this PC" ? "this PC" : "that server"}.</div>}
         {onCancel && <button className="small" onClick={onCancel}>Cancel download</button>}

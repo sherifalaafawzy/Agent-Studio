@@ -57,4 +57,19 @@ describe("RootLayout", () => {
     expect(() => new Function(script)()).not.toThrow();
     spy.mockRestore();
   });
+  it("is in the rendered page and understands the saved look, custom colours included", () => {
+    const script = bootScript();
+    expect(script).toContain("as-look");
+    expect(script).toContain("__AS_THEME__");
+    const compiled = { light: { bg: "#111111", scheme: "light" }, dark: { bg: "#222222", scheme: "dark" } };
+    localStorage.setItem("as-look", JSON.stringify({ mode: "dark", skin: "custom", compiled }));
+    new Function(script)();
+    expect(document.documentElement).toHaveAttribute("data-skin", "custom");
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(document.documentElement.style.getPropertyValue("--bg")).toBe("#222222");
+  });
+
+  it("renders the Claude look as the default skin before any script runs", () => {
+    expect(renderToStaticMarkup(<RootLayout><span /></RootLayout>)).toContain('data-skin="claude"');
+  });
 });

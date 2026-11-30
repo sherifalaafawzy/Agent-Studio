@@ -37,7 +37,7 @@ function CardView({ card, title, actions, children }: { card: Card; title: strin
       <div className="card">
         <div className="card-head"><b>{title}</b><InfoTip id="security-score" /><span className="grow" />{actions}</div>
         <div className="row" style={{ alignItems: "center", gap: 16, margin: "10px 0" }}>
-          <div style={{ fontSize: 40, fontWeight: 700, lineHeight: 1 }} aria-label={`Score ${card.percent} percent`}>{card.percent}%</div>
+          <div style={{ fontSize: "calc(40px*var(--fk))", fontWeight: 700, lineHeight: 1 }} aria-label={`Score ${card.percent} percent`}>{card.percent}%</div>
           <div className="grow"><div className="bar" role="presentation"><i className={BAR(card.percent)} style={{ width: `${card.percent}%` }} /></div>
             <div className="small mut" style={{ marginTop: 4 }}>{card.counts.pass} in place · {card.counts.warn} partly · {card.counts.fail} missing{na ? ` · ${na} not applicable` : ""}</div></div>
         </div>

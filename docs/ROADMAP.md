@@ -81,6 +81,10 @@ Runtime targets (local, Docker, Vertex, Azure Foundry, AWS AgentCore) with plan,
 
 ---
 
+## Appearance and themes (1.0 pass, 2026-11-30)
+
+✅ **Settings > Appearance:** Claude (default, unchanged), OpenAI and Custom looks x light/dark/system; custom colours (five per mode, the rest derived and kept readable), fonts by installed name (no downloads), text size, corners, live preview, WCAG AA table, theme export/import, reset. Stored server-side (`ui_theme`) and in the browser, injected into the first bytes of every page by the desktop server so the Electron window (whose port changes each launch) never flashes the wrong look. The same change means the light/dark choice survives desktop launches too (the browser keys its storage by address, so it could not have been remembered across launches; not re-checked in a packaged build). See `docs/DESIGN-REVIEW.md` ("1.0 pass").
+
 ## Open items and risks
 
 - **Red-team/Ludwig installs fixed (2026-11-22):** garak, PyRIT and Ludwig failed to install because `ecoji`, `langdetect` and `gpustat` publish no wheel and installs were wheels-only. They are now built from source from a short vetted, pinned allowlist (`app/pip_install.py`); failures are explained in plain words; `AGENT_STUDIO_ENV_PYTHON` picks another Python. Not run for real: no actual tool was installed, only pip dry-runs and a scratch build of the three wheels. promptfoo's npm resolve works in a dry run; its own failure cause (if any) is not confirmed.

@@ -3,7 +3,7 @@ title: Settings
 section: Reference
 order: 90
 summary: A map of every Settings tab and what to find there, with search, reset, export and import.
-tags: settings, configuration, tabs, providers, local models, auto, harness, sandbox, voice, assistant, memory, security, artifacts, runtimes, data sources, backup
+tags: settings, configuration, tabs, providers, local models, auto, harness, sandbox, voice, assistant, memory, security, artifacts, runtimes, data sources, appearance, theme, backup
 routes: /settings/
 ---
 **Settings** is where everything is switched on and tuned. Every setting is described once in the app's settings registry, and a full generated list is in `docs/SETTINGS.md` in the repository.
@@ -81,6 +81,10 @@ Where an agent can run (Docker, Vertex, Azure Foundry, AWS AgentCore) and their 
 ## Data sources
 
 Read-only connections: SQLite, PostgreSQL, MySQL or MariaDB, Databricks, Snowflake, BigQuery and Salesforce. A SQL guard, read-only sessions, row, size and time limits, optional masking of personal data and an audit log. Tick the sources each agent may read in its editor.
+
+## Appearance
+
+Choose the Claude look, the OpenAI look or your own colours and fonts, in light or dark. See [Appearance and themes](doc:appearance).
 
 ## Backup and history
 

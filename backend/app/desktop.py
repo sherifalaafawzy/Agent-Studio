@@ -9,8 +9,10 @@ import re
 from pathlib import Path
 from typing import Mapping
 
-from starlette.responses import JSONResponse
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.staticfiles import StaticFiles
+
+from .theme import boot_payload
 
 # Windows fills Python's MIME table from the registry, where another program can have set ".js" or ".mjs" to text/plain.
 # A browser refuses a script or a worker served that way (a blank window, or maps that never load), so the types the
@@ -28,7 +30,22 @@ class WebFiles(StaticFiles):
     """StaticFiles plus one mapping the Next 16 export needs: the client prefetches `<route>/__next.a.b.__PAGE__.txt`
     while the export writes it as `<route>/__next.a/b/__PAGE__.txt` (static hosts are expected to rewrite this)."""
 
+    boot = None        # () -> JSON text of the saved look, injected at the top of every page so it is on screen before the first paint
+
     async def get_response(self, path: str, scope):
+        return self._with_look(await self._find(path, scope))
+
+    def _with_look(self, resp):
+        """The window's port changes on every launch, so the browser cannot remember the look: the server puts it into the page."""
+        if self.boot is None or not isinstance(resp, FileResponse) or not str(resp.path).endswith(".html"):
+            return resp
+        html = Path(resp.path).read_text(encoding="utf-8")
+        out, n = re.subn(r"<head[^>]*>", lambda m: m.group(0) + f"<script>window.__AS_THEME__={self.boot()}</script>", html, count=1)
+        if n == 0:
+            return resp
+        return HTMLResponse(out, status_code=resp.status_code, headers={"Cache-Control": "no-store"})
+
+    async def _find(self, path: str, scope):
         if path.replace("\\", "/").split("/", 1)[0] in API_ROOTS:
             return JSONResponse({"detail": "Not Found"}, status_code=404)
         m = _SEGMENT.match(path.replace("\\", "/"))
@@ -62,5 +79,7 @@ def mount_web(app, env: Mapping[str, str]) -> bool:
         raise RuntimeError(f"AGENT_STUDIO_WEB_DIR has no index.html: {d}")
     for ext, kind in WEB_TYPES.items():
         mimetypes.add_type(kind, ext)
-    app.mount("/", WebFiles(directory=str(d), html=True), name="web")
+    files = WebFiles(directory=str(d), html=True)
+    files.boot = lambda: boot_payload(app.state.s.db)
+    app.mount("/", files, name="web")
     return True

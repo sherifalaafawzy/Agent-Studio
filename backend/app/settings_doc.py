@@ -16,7 +16,7 @@ from .db import REPO_ROOT
 from .settings_registry import SETTINGS, TABS
 
 TAB_TITLES = {"providers": "Model providers", "local": "Local models", "auto": "Auto", "harness": "Agents & sandbox", "external": "External agents", "voice": "Voice",
-              "telemetry": "Telemetry", "assistant": "Assistant", "discovery": "Discovery & AI-BOM", "memory": "Memory", "security": "Security", "artifacts": "Artifacts", "access": "API & A2A", "runtimes": "Runtimes", "data": "Data sources", "backup": "Backup & history"}
+              "telemetry": "Telemetry", "assistant": "Assistant", "discovery": "Discovery & AI-BOM", "memory": "Memory", "security": "Security", "artifacts": "Artifacts", "access": "API & A2A", "runtimes": "Runtimes", "data": "Data sources", "appearance": "Appearance", "backup": "Backup & history"}
 
 
 def _allowed(s) -> str:

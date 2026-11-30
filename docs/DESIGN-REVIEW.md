@@ -265,3 +265,71 @@ The docs capture (`npm run docs:shots -- --serve --ollama` in `frontend/`) start
 also checked by `frontend/tests/components/design-review.test.tsx` on every test run, and the third pass's rules (tiles, tables,
 type scale) by `frontend/tests/components/design-pass3.test.tsx`. The third pass's captures are in `H:\as-test\design3\before` and `after`,
 the fourth's in `after4`; its rules are checked by `frontend/tests/components/design-pass4.test.tsx`.
+
+## 1.0 pass: three looks, light and dark (2026-11-30)
+
+Settings > Appearance added two more looks beside Claude (OpenAI, and a Custom one), so every page now has to hold up
+in **six combinations** (Claude, OpenAI, Custom x light, dark). This pass checked that, with a script instead of by eye alone.
+
+**How it was measured.** `frontend/scripts/theme-audit.mjs` drives headless Chrome against the throw-away copy
+(`npm run docs:shots -- --serve`), picks each look by clicking the real controls in Settings > Appearance, then loads
+**41 pages** (every sidebar page, all 17 Settings tabs, a docs page, the component gallery) at **1440 x 900 and 375 x 812**:
+**6 looks x 41 pages x 2 sizes = 492 page loads.** On each it computes the contrast of every visible piece of text against
+its real background, whether the page is wider than the window, the height of every control on a phone, large light boxes
+in dark mode, and console and network errors. Contact sheets of five key pages per look (dashboard, agents, Settings, workflows, MCP servers) were looked at by eye, and the phone layout of Appearance in one look (Custom, dark); the other phone pages rely on the measurements.
+
+Counts are page loads with at least one problem. "Earlier runs" are the first two runs of the script (the first ran against a server that refused the Custom look, T3, so its two Custom looks were really OpenAI dark; both runs also had a noisier test for light boxes, since tightened).
+
+| | Earlier runs | Final run |
+|---|---|---|
+| Page loads | 492 | 492 (0 failed) |
+| With text below 4.5:1 (3:1 for large text) | 42 | 6, all one false alarm (below) |
+| Pages that scroll sideways | 0 | 0 |
+| Phone loads with a control or lone link under 36px | 246 of 246 (the off-screen sidebar's brand link counted on every page, plus real ones) | 30 of 246: list links and the score pill at 32px, and sentence links the script cannot tell from lone ones (17-20px) |
+| With a large light box in dark mode (buttons that are inverted on purpose are not counted) | 2, the Custom preview, which is meant to show the other mode | 0 |
+| With console or network errors | 12 (two docs screenshots not yet captured) | 0 |
+
+The 6 remaining contrast hits are the heat-map labels on the component gallery. They are white SVG text drawn on a coloured SVG
+cell, and the script can only see page backgrounds, not the colours inside a drawing. The labels choose white or the ink colour
+from the cell's own lightness (`components/uikit/charts1.tsx`); they were not measured here.
+
+### Findings
+
+| # | Issue | Sev | Fix | Status |
+|---|---|---|---|---|
+| T1 | **The QR card on the component gallery turned the whole card white in dark mode**, with light text on it (1.14:1). The QR's own white background rule matched the card, which carries the same class name. Found by the first run of the script; it had been there since the AG-UI Kit. | P1 | The rule applies to the QR drawing only (`svg.uc-qr`). | Fixed |
+| T2 | **A custom look's status badges and selected rows could fall just under 4.5:1** (4.39 and 4.35): the text colour was made readable on the page but not on the soft fill behind a badge. Dark custom: secondary text on a code line number and on a selected list row, 4.03. | P1 | Derived text is now kept at 4.5:1 on every surface it can land on: page, cards, raised cards, side panel, user bubble, code, and the soft badge and selection fills. Tested for both modes. | Fixed |
+| T3 | **The server refused a custom look the page had just applied** and the page said nothing (a stale list of allowed variables). In the tool the message now shows: "The look is applied here, but it could not be saved on this PC: ...". | P1 | The list is shared and a test fails if the page and the server disagree. | Fixed |
+| T4 | Hard-coded colours that ignored the look: three backdrops (dialogs, the command palette, the phone menu), the chat bubble and composer shadow tints, a map popup's text colour, six `var(--x, #fallback)` fallbacks, the forecast chart's own palette. | P2 | All use tokens (`--scrim`, `--shade`, `--viz-1..8`). A test now fails if a new colour, font size or corner bypasses a token, with a short list of colours that are on purpose (switch knob, brand tiles, previews of other pages, one agent colour per agent in a run). | Fixed |
+| T5 | **Text size and corner roundness could not be changed**: 260 font sizes and 215 corner radii were fixed pixels. | P2 | They go through `--fk` and `--rk`. Default is exactly the old size. CSS `zoom` was tried first and dropped: it put fixed pop-overs in the wrong place and would break the workflow canvas. | Fixed |
+| T6 | Phone: the three look cards took a full screen; the contrast table split "4.5 : 1" across two lines. | P2 | Cards are a row (swatch, name, text); the ratios use no-break spaces. | Fixed |
+| T7 | Phone: lone links 17-20px high (list links, the score pill, sample-card links, the brand in the top bar, search boxes and the message box at 30-35px). | P2 | Link rows 36px, list and card links 32px, score pill 32px, search boxes and the message box 40px. | Fixed |
+| T8 | Settings search found nothing for "dark mode" (it matched the whole phrase only). | P2 | Every word has to match, in any order; the Appearance entry says "theme", "light mode" and "dark mode". | Fixed |
+| T9 | The Appearance controls were a row of buttons you tabbed through one by one. | P2 | One tab stop per group; arrow keys, Home and End move and choose. | Fixed |
+| T10 | The look swatches showed the light colours even in a dark app. | P2 | They show the light or dark the app is in now. | Fixed |
+| T11 | The desktop window and its start-up splash were cream even for a dark computer. | P2 | The window and splash follow the computer's dark mode. **Not verified in a running window** (the shell was only syntax-checked). | Fixed, unverified |
+
+### Left, with reasons
+
+1. **Fixed-pixel sizes other than text and corners** (paddings, icon sizes, control heights) do not scale with the text-size
+   setting. The setting is "text size", and a larger text grows the controls that wrap it; icons stay put.
+2. **Fonts: only names of fonts installed on the PC.** Nothing is downloaded, so a font that is not installed falls back to the
+   generic family. The page cannot list the installed fonts (the browser's font list is permission-gated), so it suggests common names.
+3. **Chart categorical colours are the same validated set in every look**; only the grid, axis and surfaces follow the theme. Changing
+   those per look would need the colour-blind check (`dataviz` validator) to run on every custom palette.
+4. **Colours that name an agent in a run** (lane colours, initials tiles for servers) are the same in every look, so an agent keeps its colour.
+5. **Density** (compact, roomy) was optional in the brief and was not built.
+6. **Not reviewed in a running desktop window:** the splash and window background change above; the first paint with the saved look
+   injected by the desktop server is covered by tests, not by a capture of the installed app.
+
+### How to repeat it
+
+```powershell
+cd frontend
+node scripts/docs-shots.mjs --serve        # the throw-away copy on 8777 and 3199 (leave it running)
+node scripts/theme-audit.mjs --ui http://127.0.0.1:3199 --out ..\theme-audit   # in a second window; about 12 minutes
+```
+
+`--only claude-light,custom-dark`, `--desktop-only`, `--phone-only` and `--routes /agents/` narrow it. The report is `report.json`.
+Its measured rules are also tests: `frontend/tests/lib/theme-tokens.test.ts` (tokens, built-in looks readable) and
+`frontend/tests/lib/theme.test.ts` (a custom look is readable on every surface).

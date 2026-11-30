@@ -116,6 +116,12 @@ def _blob_apply(s, key: str, value: dict) -> None:
             raise SettingError(str(e))
     elif key == "guardrail_config" and getattr(s, "guardrails", None) is not None:
         s.guardrails.import_profiles(value)
+    elif key == "ui_theme":
+        from . import theme
+        try:
+            theme.put(s.db, value)                    # the same strict checks as the Appearance page
+        except theme.ThemeError as e:
+            raise SettingError(str(e))
     else:
         raise SettingError(f"'{BY_KEY[key].label}' is managed by its own page")
 

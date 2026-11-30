@@ -74,7 +74,7 @@ export default function D1Panel({ onChange }: { onChange: () => void }) {
       {installing && (
         <div style={{ marginTop: 8 }}>
           <div style={{ height: 6, borderRadius: 3, background: "var(--line)" }} role="progressbar" aria-valuenow={s.percent} aria-valuemin={0} aria-valuemax={100}>
-            <div style={{ height: 6, borderRadius: 3, background: "var(--acc, #4f7fd9)", width: `${s.percent}%` }} /></div>
+            <div style={{ height: 6, borderRadius: 3, background: "var(--acc)", width: `${s.percent}%` }} /></div>
           <div className="small mut" style={{ marginTop: 4 }}>{s.percent}% · {s.progress_text}</div>
           {s.log_tail.length > 0 && <pre className="small err-raw" style={{ maxHeight: 120, overflow: "auto" }}>{s.log_tail.join("\n")}</pre>}
         </div>)}

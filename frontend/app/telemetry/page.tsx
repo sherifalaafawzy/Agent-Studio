@@ -23,7 +23,7 @@ function Waterfall({ spans }: { spans: Rec[] }) {
             <span className={`pill ${s.status === "error" ? "bad" : "ok"}`} style={{ marginRight: 4 }}>{s.source}</span>{s.name}</div>
           <div style={{ position: "relative", height: 10, background: "var(--panel2)", borderRadius: 4 }}>
             <div style={{ position: "absolute", left: `${((s.start_ns - t0) / span) * 100}%`, width: `${Math.max(0.6, (((s.end_ns || s.start_ns) - s.start_ns) / span) * 100)}%`, top: 0, bottom: 0,
-              background: s.status === "error" ? "var(--bad)" : "var(--accent, #5b8def)", borderRadius: 4 }} />
+              background: s.status === "error" ? "var(--bad)" : "var(--acc)", borderRadius: 4 }} />
           </div>
           <div className="small mut">{s.duration_ms ?? "—"} ms</div>
         </div>))}

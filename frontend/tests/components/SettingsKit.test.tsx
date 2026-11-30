@@ -97,6 +97,18 @@ describe("SettingsSearch", () => {
     await userEvent.keyboard("{Escape}");
     expect((box as HTMLInputElement).value).toBe("");
   });
+  it("matches every word of the query, in any order, not just the whole phrase", async () => {
+    render(<SettingsSearch reg={REG} tabs={TABS} go={vi.fn()} />);
+    const box = screen.getByLabelText("Search settings");
+    await userEvent.type(box, "runaway   sub-agents");              // both words appear, not next to each other, with extra spaces
+    expect(screen.getByRole("option")).toHaveTextContent("Max sub-agents");
+    await userEvent.clear(box);
+    await userEvent.type(box, "runaway nonsenseword");              // one word missing: no match
+    expect(screen.getByText(/No setting matches/)).toBeInTheDocument();
+    await userEvent.clear(box);
+    await userEvent.type(box, "   ");                              // only spaces: nothing to look for
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
   it("shows nothing while the registry is still loading", async () => {
     render(<SettingsSearch reg={null} tabs={TABS} go={() => {}} />);
     await userEvent.type(screen.getByLabelText("Search settings"), "x");

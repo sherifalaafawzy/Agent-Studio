@@ -209,6 +209,16 @@ describe("Settings page: loading and tabs", () => {
     expect(screen.queryByText("Hosted GPT models")).toBeNull();
   });
 
+  it("has an Appearance tab that opens the look settings", async () => {
+    setup();
+    window.location.hash = "#appearance";
+    render(<SettingsPage />);
+    expect(await screen.findByTestId("theme-settings")).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Look" })).toBeInTheDocument();
+    expect(screen.queryByText("Hosted GPT models")).toBeNull();
+    expect(tab(/^Appearance/)).toHaveAttribute("aria-selected", "true");
+  });
+
   it("ignores an unknown hash and stays on the providers tab", async () => {
     setup();
     window.location.hash = "#nonsense";
