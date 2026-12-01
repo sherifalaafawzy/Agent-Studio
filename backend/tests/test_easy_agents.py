@@ -122,6 +122,26 @@ def test_registry_prefers_live_then_cache_then_the_snapshot(tmp_path):
     assert Registry(fetch=lambda: REG, home=tmp_path, clock=lambda: 9.0).get()["source"] == "live"
 
 
+def test_a_failed_registry_lookup_is_not_repeated_for_five_minutes_unless_refreshed(tmp_path):
+    t = {"now": 1000.0}
+    calls = []
+
+    def down():
+        calls.append(t["now"])
+        raise httpx.ConnectError("offline")
+    reg = Registry(fetch=down, home=tmp_path, clock=lambda: t["now"])
+    assert reg.get()["source"] == "snapshot" and len(calls) == 1
+    t["now"] += AI.REGISTRY_RETRY_S - 1
+    assert reg.get()["source"] == "snapshot" and len(calls) == 1          # still inside the quiet period: nobody is contacted
+    assert reg.get(refresh=True)["source"] == "snapshot" and len(calls) == 2   # the user pressed refresh
+    t["now"] += AI.REGISTRY_RETRY_S
+    reg.get()
+    assert len(calls) == 3                                                  # the quiet period is over
+    reg._fetch = lambda: REG
+    t["now"] += AI.REGISTRY_RETRY_S
+    assert reg.get()["source"] == "live" and reg._failed_at is None        # success clears the failure
+
+
 def test_the_bundled_snapshot_is_valid():
     snap = json.loads(AI.SNAPSHOT.read_text(encoding="utf-8"))
     assert len(snap["agents"]) >= 10 and all(a["id"] and a["name"] and "distribution" in a for a in snap["agents"])

@@ -37,6 +37,7 @@ from ..db import data_dir
 REGISTRY_URL = "https://cdn.agentclientprotocol.com/registry/v1/latest/registry.json"
 SNAPSHOT = Path(__file__).with_name("acp_registry_snapshot.json")
 REGISTRY_TTL_S = 24 * 3600
+REGISTRY_RETRY_S = 300          # after a failed look-up (offline, blocked) do not ask again for 5 minutes unless the user presses refresh
 MIN_AGE_DAYS = 14
 TRANSPORT: httpx.BaseTransport | None = None
 PKG_RE = re.compile(r"^(@[a-z0-9][\w.\-]*/)?[a-z0-9][\w.\-]*$")
@@ -81,6 +82,7 @@ class InstallError(Exception):
 class Registry:
     def __init__(self, fetch: Callable[[], dict] | None = None, home: Path | None = None, clock: Callable[[], float] = time.time):
         self._fetch, self._home, self._now = fetch or _fetch_registry, home, clock
+        self._failed_at: float | None = None
 
     @property
     def _file(self) -> Path:
@@ -95,6 +97,8 @@ class Registry:
             pass
         if cached and not refresh and self._now() - cached.get("fetched_at", 0) < REGISTRY_TTL_S:
             return dict(agents=cached["agents"], source="cache", fetched_at=cached["fetched_at"])
+        if not refresh and self._failed_at is not None and self._now() - self._failed_at < REGISTRY_RETRY_S:
+            return self._fallback(cached)
         try:
             d = self._fetch()
             agents = d["agents"]
@@ -102,12 +106,18 @@ class Registry:
                 raise ValueError("bad registry")
             self._file.parent.mkdir(parents=True, exist_ok=True)
             self._file.write_text(json.dumps(dict(agents=agents, fetched_at=self._now())), encoding="utf-8")
+            self._failed_at = None
             return dict(agents=agents, source="live", fetched_at=self._now())
         except (httpx.HTTPError, ValueError, KeyError, OSError):
-            if cached:
-                return dict(agents=cached["agents"], source="cache", fetched_at=cached.get("fetched_at"))
-            snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-            return dict(agents=snap["agents"], source="snapshot", fetched_at=None)
+            self._failed_at = self._now()
+            return self._fallback(cached)
+
+    @staticmethod
+    def _fallback(cached: dict | None) -> dict:
+        if cached:
+            return dict(agents=cached["agents"], source="cache", fetched_at=cached.get("fetched_at"))
+        snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        return dict(agents=snap["agents"], source="snapshot", fetched_at=None)
 
 
 def _fetch_registry() -> dict:

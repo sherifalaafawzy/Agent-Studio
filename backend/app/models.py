@@ -19,6 +19,7 @@ import litellm
 from .providers import CATALOG, VERTEX_EXPRESS_BASE, Provider, _key, price_of
 
 CACHE_TTL_S = 600
+AMBIENT_MODES = ("adc", "env", "aws_default", "aws_profile")      # sign-in the app did not receive: it only reads the live model list once the provider is enabled
 _cache: dict[str, tuple[float, dict]] = {}
 
 # LiteLLM cost-map provider names, for the offline fallback
@@ -218,7 +219,7 @@ def catalog(kind: str) -> list[dict]:
 def _fingerprint(p: Provider) -> str:
     raw = json.dumps([p.id, p.mode, p.api_base, p.api_key, p.api_key_env, p.vertex_project, p.vertex_location,
                       p.vertex_credentials_path, bool(p.vertex_credentials_json), p.organization, p.aws_region,
-                      p.aws_access_key_id, p.aws_secret_access_key, p.aws_profile, p.extra_headers, p.model_prices, p.manual_models])
+                      p.aws_access_key_id, p.aws_secret_access_key, p.aws_profile, p.extra_headers, p.model_prices, p.manual_models, p.enabled])
     return hashlib.sha256(raw.encode()).hexdigest()[:16]
 
 
@@ -264,6 +265,10 @@ async def list_models(p: Provider, refresh: bool = False) -> dict:
         if not err and not live:
             err = "the endpoint returned no models; type the model names by hand"
         res = dict(provider=p.id, source="live" if live else "manual", error=err, models=models)
+        _cache[fp] = (time.time(), res)
+        return {**res, "cached": False}
+    if not p.enabled and p.mode in AMBIENT_MODES:        # credentials that sit on this PC (gcloud, AWS, an env var) are not used for a provider the user has not switched on
+        res = dict(provider=p.id, source="catalog", error=None, models=_annotate(p, catalog(p.kind)))
         _cache[fp] = (time.time(), res)
         return {**res, "cached": False}
     try:
