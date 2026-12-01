@@ -41,13 +41,13 @@ the server and everything it started (process-tree kill).
   deploy an agent to Claude Code. Three looks (Claude, OpenAI, Custom) in Settings > Appearance.
 
 ## Privacy and security notes
-- **Local first.** The server listens on `127.0.0.1` only (random free port in the desktop app) and rejects foreign `Host`
+- **Local first.** The server listens on `127.0.0.1` only (the desktop app remembers its port, so the window keeps its address from one start to the next) and rejects foreign `Host`
   headers and origins. Starting the app contacts nobody (LiteLLM's price and header lists are read from the copies inside the
   package). There is no analytics and no automatic update check. Telemetry stays on this PC (Settings > Telemetry); forwarding
   to your own collector is off until you set an address.
-- **What opening a page can contact.** *Settings* and *External agents* list installable coding agents: they read the public
-  ACP registry (`cdn.agentclientprotocol.com`) and ask npm (`registry.npmjs.org`, through the `npm` command if Node.js is installed)
-  for package versions. Nothing about you is sent; offline, a snapshot inside the app is used and the look-up is not repeated for
+- **What opening a page can contact.** The install list under *Settings > External agents* lists installable coding agents: it reads the public
+  ACP registry (`cdn.agentclientprotocol.com`, one request) and asks npm (`registry.npmjs.org`, through the `npm` command if Node.js is installed)
+  for package versions (one request per package). Nothing about you is sent; offline, a snapshot inside the app is used and the look-up is not repeated for
   5 minutes. A provider you have not switched on never loads its live model list with sign-in found on this PC (gcloud, AWS,
   an environment variable). A coding-agent program you installed yourself (for example Antigravity) may contact its own vendor
   when Agent Studio runs it to read its version. Everything else (model calls, MCP servers, downloads) happens only when you use it.

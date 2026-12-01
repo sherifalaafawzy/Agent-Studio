@@ -1,6 +1,6 @@
 // Agent Studio desktop shell.
 // Dev (`npm run dev:desktop`): loads the Next dev server; the API is started by the root dev script.
-// Installed: starts the bundled Python server (resources/studio) on a free loopback port. That server also serves the
+// Installed: starts the bundled Python server (resources/studio) on a loopback port (the one used last time while it is free). That server also serves the
 // static UI, so the window loads http://127.0.0.1:<port>/ (one origin: no CORS exception, no `null` origin).
 const { app, BrowserWindow, shell, dialog, session, nativeTheme } = require("electron");
 const { spawn, execFile } = require("node:child_process");
@@ -41,6 +41,28 @@ function freePort() {
     s.on("error", reject);
     s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => resolve(port)); });
   });
+}
+
+// A stable port keeps the window's address the same from one start to the next. The page keeps some things for itself,
+// per address (the first-run tour being done, sidebar state, drafts), and a new port every time made them all start over.
+// The last port is remembered beside your data; if something else is using it now, any free port is taken instead.
+function tryPort(p) {
+  return new Promise((resolve) => {
+    const s = net.createServer();
+    s.unref();
+    s.on("error", () => resolve(0));
+    s.listen(p, "127.0.0.1", () => s.close(() => resolve(p)));
+  });
+}
+
+async function stablePort() {
+  const file = path.join(DATA_DIR, "port.txt");
+  let want = 0;
+  try { want = parseInt(fs.readFileSync(file, "utf8"), 10) || 0; } catch { /* first start */ }
+  let port = want >= 1024 && want <= 65535 ? await tryPort(want) : 0;
+  if (!port) port = await freePort();
+  try { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(file, String(port)); } catch { /* the window still works, it just forgets next time */ }
+  return port;
 }
 
 function health(port) {
@@ -183,7 +205,7 @@ async function main() {
   createWindow();
   if (DEV) { allowOwnOrigin(new URL(WEB_URL).origin); win.loadURL(WEB_URL); return; }
   win.loadURL(splashHtml("Starting the local server..."));
-  const port = await freePort();
+  const port = await stablePort();
   startSidecar(port);
   const origin = `http://127.0.0.1:${port}`;
   allowOwnOrigin(origin);
