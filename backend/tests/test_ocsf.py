@@ -28,12 +28,12 @@ def span(name, attrs=None, status="ok", source="engineer", **kw):
 SPANS = [
     span("llm.call", {"gen_ai.request.model": "claude-x", "gen_ai.provider": "anthropic", "gen_ai.usage.input_tokens": 10, "gen_ai.usage.output_tokens": 5, "cost_usd": 0.001, "usage_reported": True}),
     span("llm.call", {}, status="error"),
-    span("tool.read_file", {"tool": "read_file", "args": f"C:\\Users\\Sherif\\work\\a.py key={SECRET}"}), span("tool.write_file", {"tool": "write_file"}), span("tool.edit_file", {"tool": "edit_file"}),
+    span("tool.read_file", {"tool": "read_file", "args": f"C:\\Users\\Alex\\work\\a.py key={SECRET}"}), span("tool.write_file", {"tool": "write_file"}), span("tool.edit_file", {"tool": "edit_file"}),
     span("tool.memory_forget", {"tool": "memory_forget"}), span("tool.run_shell", {"tool": "run_shell"}, status="error"), span("tool.spawn_agent", {"tool": "spawn_agent"}),
     span("tool.git_status", {"tool": "git_status"}), span("tool.something", {}),
     span("memory.recalled", {"memory.type": "semantic", "memory.scope": "user"}), span("memory.saved", {"memory.type": "semantic"}), span("memory.pending", {}), span("memory.forgot", {}),
     span("agent.engineer", {"run_id": "root", "model_calls": 2, "tool_calls": 3, "cost_usd": 0.01, "task": "LEAD-PROMPT-TEXT the user typed", "result": "LEAD-ANSWER-TEXT"}),
-    span("agent.helper", {"run_id": "r1", "spawned": True, "task": "SUB-TASK-TEXT " + SECRET + " in C:\\Users\\Sherif\\x", "result": "SUB-RESULT-TEXT at /home/sherif/p"}, status="error", parent_id="c" * 16),
+    span("agent.helper", {"run_id": "r1", "spawned": True, "task": "SUB-TASK-TEXT " + SECRET + " in C:\\Users\\Alex\\x", "result": "SUB-RESULT-TEXT at /home/alex/p"}, status="error", parent_id="c" * 16),
     span("acp.turn.claude", {"stop_reason": "end_turn", "session": "s1", "turn": 2, "billing": "external account - not capped by Agent Studio"}, source="claude"),
     span("acp.turn.codex", {"stop_reason": "refusal"}, status="error", source="codex"), span("acp.turn.x", {"stop_reason": "weird"}, source="x"),
 ]
@@ -95,7 +95,7 @@ def test_every_kind_of_event_is_valid_ocsf_at_every_level(level):
     events = mapped + [
         m.finding("spend_cap", "A spend cap blocked a model call", severity_id=3, agent="engineer", provider="openai", model="gpt-x", detail=f"key {SECRET}"),
         m.finding("guardrail_block", "x", severity_id=4, blocked=False, desc="Found a prompt injection", reason="r"), m.finding("x", "y"),
-        m.entity_change(1, "agent", "reviewer"), m.entity_change(3, "setting", "thinking_level", detail={"new": "high", "old": "low", "path": "C:\\Users\\Sherif\\w"}),
+        m.entity_change(1, "agent", "reviewer"), m.entity_change(3, "setting", "thinking_level", detail={"new": "high", "old": "low", "path": "C:\\Users\\Alex\\w"}),
         m.entity_change(3, "credential", "openai", secret=True, detail={"new": SECRET}), m.entity_change(4, "agent", "reviewer")]
     for e in events:
         assert validate(e) == [], (e["type_name"], validate(e))
@@ -151,7 +151,7 @@ def test_findings_and_changes_carry_what_a_security_tool_needs():
 def test_redaction_levels_decide_what_leaves():
     out = {lvl: json.dumps([Mapper(lvl).from_span(s, {}) for s in SPANS]) for lvl in LEVELS}
     for lvl in LEVELS:
-        assert SECRET not in out[lvl] and "Sherif" not in out[lvl] and "sherif" not in out[lvl]                           # credentials and user names never leave
+        assert SECRET not in out[lvl] and "Alex" not in out[lvl] and "alex" not in out[lvl]                           # credentials and user names never leave
     for lvl in LEVELS:
         assert "LEAD-PROMPT-TEXT" not in out[lvl] and "LEAD-ANSWER-TEXT" not in out[lvl]                                   # the user's prompt and the lead agent's answer never leave
     assert "a.py" not in out["public"] and '"args"' not in out["public"] and "SUB-TASK-TEXT" not in out["public"] and "SUB-RESULT-TEXT" not in out["public"]

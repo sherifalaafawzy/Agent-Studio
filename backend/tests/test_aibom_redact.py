@@ -19,8 +19,8 @@ def test_host_class(host, expected):
     assert R.host_class(host) == expected
 
 
-def red(level="public", users=("Sherif",)):
-    return R.Redactor(level, {"C:\\ws\\project": "workspace", "C:/data": "data", "": "ignored", "C:/Users/Sherif": "home"}, users)
+def red(level="public", users=("Alex",)):
+    return R.Redactor(level, {"C:\\ws\\project": "workspace", "C:/data": "data", "": "ignored", "C:/Users/Alex": "home"}, users)
 
 
 def test_levels_and_helpers():
@@ -53,8 +53,8 @@ def test_paths_are_mapped_to_labels_or_basenames():
     assert r.text("in /Users/bob/work/x.py and /home/bob/.ssh/id_rsa") == "in <path>/x.py and <path>/id_rsa"
     assert r.text("or /tmp/") == "or <path>/tmp"
     assert r.text("~/notes/todo.md") == "<home>/notes/todo.md"
-    assert r.text("hello SHERIF and sherif") == "hello <user> and <user>"
-    assert r.text("C:/Users/Sherif/docs") == "<home>/docs"
+    assert r.text("hello ALEX and alex") == "hello <user> and <user>"
+    assert r.text("C:/Users/Alex/docs") == "<home>/docs"
     assert r.text("plain text stays") == "plain text stays" and r.text("https://example.com/a/b") == "https://example.com/a/b"
 
 
@@ -82,7 +82,7 @@ def test_urls_drop_credentials_and_query_and_hide_private_hosts_below_internal()
     assert pub.url("https://user:pw@api.example-vendor.io:8443/v1/mcp?token=abc#frag") == "https://api.example-vendor.io:8443/v1/mcp"
     assert pub.url("https://api.example-vendor.io/") == "https://api.example-vendor.io" and pub.url("http://10.1.2.3:9000/mcp") is None
     assert pub.url("http://localhost:11434") is None and internal.url("http://10.1.2.3:9000/mcp?k=v") == "http://10.1.2.3:9000/mcp"
-    assert internal.url("https://h.example-vendor.io/C:\\Users\\Sherif\\x") == "https://h.example-vendor.io/<home>/x" or "Sherif" not in internal.url("https://h.example-vendor.io/Sherif/x")
+    assert internal.url("https://h.example-vendor.io/C:\\Users\\Alex\\x") == "https://h.example-vendor.io/<home>/x" or "Alex" not in internal.url("https://h.example-vendor.io/Alex/x")
     assert pub.endpoint_class("http://10.0.0.1/x") == "private" and pub.endpoint_class("https://api.openai.com") == "public"
     assert pub.endpoint_class("") == "none" and pub.endpoint_class(None) == "none" and pub.endpoint_class("http://[bad") == "none" and pub.endpoint_class("nohost") == "none"
 
@@ -94,17 +94,17 @@ def test_command_line_arguments():
     assert got == ["-m", "srv", "--api-key", R.MASK, "--data", "<workspace>/data", "token=" + R.MASK, "--password=" + R.MASK, "--name", "ok", R.MASK]
     assert pub.args(args, trusted=False) == [] and pub.args(["-y", "pkg@1.0.0"], trusted=True) == ["-y", "pkg@1.0.0"]
     assert pub.args(["--token", "abc"], trusted=True) == ["--token", R.MASK]
-    assert pub.command(None) is None and pub.command("") is None and pub.command("C:\\Users\\Sherif\\tools\\python.exe") == "python.exe" and pub.command("npx") == "npx"
+    assert pub.command(None) is None and pub.command("") is None and pub.command("C:\\Users\\Alex\\tools\\python.exe") == "python.exe" and pub.command("npx") == "npx"
     assert pub.command("/usr/bin/uvx") == "uvx"
 
 
 def test_prompts_are_hashed_and_only_shown_at_full():
-    text = "Use key gh" "p_abcdefghijklmnopqrstuvwxyz0123456789AB for C:/Users/Sherif/x"
+    text = "Use key gh" "p_abcdefghijklmnopqrstuvwxyz0123456789AB for C:/Users/Alex/x"
     for lvl in ("public", "internal"):
         d = red(lvl).prompt(text)
         assert set(d) == {"sha256", "length"} and d["length"] == len(text) and d["sha256"] == R.sha256_hex(text)
     d = red("full").prompt(text)
-    assert "ghp_" not in d["text"] and "Sherif" not in d["text"] and d["text"].startswith("Use key <redacted>")
+    assert "ghp_" not in d["text"] and "Alex" not in d["text"] and d["text"].startswith("Use key <redacted>")
 
 
 def test_default_roots():

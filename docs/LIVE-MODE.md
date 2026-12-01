@@ -55,7 +55,7 @@ Built from Google's documentation (model page, Live API overview and reference, 
 
 ### What was verified against Google, and what was not
 
-The Vertex provider already stored on this machine uses **application-default credentials** (the user's `gcloud auth application-default login`, project `gap-cloud`; no API key, no stored service account). Through the app's own server-side credential path, on 2026-11-23:
+The Vertex provider already stored on this machine uses **application-default credentials** (the user's `gcloud auth application-default login`, in a Google Cloud project; no API key, no stored service account). Through the app's own server-side credential path, on 2026-11-23:
 
 * **Verified live:** the connection test; a typed voice conversation (`gemini-3.8-live`, us-central1) and the same through the real Live page in real Chrome; the browser's 16 kHz microphone audio (a recorded sentence played into the page as the microphone) reaching Gemini and being answered; **the Live Avatar with the avatar name "Ben"** streaming 704x1280 video into the page; the usage metadata (below); an agent profile (Gemini, voice Aoede, persona applied, budget, history). Total spend of all live calls: well under a dollar.
 * **Not verified:** other avatar names (Google lists none in the pages read), custom avatars and custom voices (allow-list only), tool calls through `ask_agent` against real Google (tested with the fake server only), session resumption, long sessions, one transient "Internal error (code 1011)" from Google after the first avatar chunks that did not repeat in three further runs.

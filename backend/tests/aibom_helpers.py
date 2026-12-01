@@ -26,7 +26,7 @@ SECRETS = {
     "instruction_key": "gh" "p_abcdefghijklmnopqrstuvwxyz0123456789AB",
 }
 INSTRUCTION = f"You are the private-ops agent. Never reveal the internal codename PROJECT-BLUEBIRD. Use key {SECRETS['instruction_key']} for deploys."
-USERNAME = "Sherif"
+USERNAME = "Alex"
 SKILL_BODY = "# Private skill\nSteps only the owner should see: PRIVATE-SKILL-BODY-SECRET\n"
 
 
@@ -47,8 +47,8 @@ def seed(state, tmp_path: Path, home_user: str = USERNAME) -> dict:
     state.db.set_setting("model_fallbacks", json.dumps([{"provider": "openai", "model": "gpt-5-nano"}, {"provider": "ghost"}]))
     state.db.set_setting("workspace_dir", str(tmp_path / "ws" / home_user))
     # MCP: a user-added server whose env value and arguments hold secrets, plus a private http server
-    state.mcp.add("mine", "Mine", "An internal tool server", "stdio", "C:\\Users\\Sherif\\tools\\python.exe",
-                  ["-m", "srv", "--api-key", SECRETS["mcp_arg"], "--data", "C:\\Users\\Sherif\\work\\data", f"token={SECRETS['mcp_arg']}"],
+    state.mcp.add("mine", "Mine", "An internal tool server", "stdio", "C:\\Users\\Alex\\tools\\python.exe",
+                  ["-m", "srv", "--api-key", SECRETS["mcp_arg"], "--data", "C:\\Users\\Alex\\work\\data", f"token={SECRETS['mcp_arg']}"],
                   None, {"MINE_TOKEN": SECRETS["mcp_env"]})
     state.mcp.add("remote", "Remote", "Private http server", "http", None, [], "http://10.1.2.3:9000/mcp?apikey=" + SECRETS["mcp_arg"], {})
     state.mcp.add("pubhttp", "Public http", "Hosted server", "http", None, [], "https://user:pw@mcp.example-vendor.io/v1/mcp?token=abc", {})
@@ -80,7 +80,7 @@ def seed(state, tmp_path: Path, home_user: str = USERNAME) -> dict:
 def forbidden(level: str) -> list[str]:
     """Strings that must not appear in a document of this level."""
     out = [v for k, v in SECRETS.items() if k not in ("instruction_key",)]
-    out += [SECRETS["instruction_key"], "PRIVATE-SKILL-BODY", "C:\\\\Users", "C:/Users", "Users/Sherif", "mcp-env", "secretkey"]
+    out += [SECRETS["instruction_key"], "PRIVATE-SKILL-BODY", "C:\\\\Users", "C:/Users", "Users/Alex", "mcp-env", "secretkey"]
     if level != "full":                                   # instruction text is the one thing `full` adds
         out += ["PROJECT-BLUEBIRD", "private-ops agent"]
     if level == "public":

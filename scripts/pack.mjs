@@ -49,6 +49,7 @@ function basePython() {
 }
 
 function stage() {
+  run("node", [path.join("scripts", "gen-notices.mjs")], { cwd: ROOT });      // keeps THIRD-PARTY-NOTICES.md in step with what is staged
   fs.rmSync(path.join(ROOT, "electron", "stage"), { recursive: true, force: true });
   fs.mkdirSync(STAGE, { recursive: true });
   const home = basePython();
@@ -84,6 +85,7 @@ function stage() {
   copy(path.join(ROOT, "docker"), path.join(STAGE, "docker"));
   fs.mkdirSync(path.join(STAGE, "docs"), { recursive: true });
   fs.copyFileSync(path.join(ROOT, "docs", "SETTINGS.md"), path.join(STAGE, "docs", "SETTINGS.md"));
+  for (const f of ["THIRD-PARTY-NOTICES.md", "CHANGELOG.md"]) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(STAGE, f));
   fs.copyFileSync(path.join(ROOT, "package-lock.json"), path.join(STAGE, "package-lock.json"));            // the AI-BOM lists these
   fs.mkdirSync(path.join(STAGE, "frontend"), { recursive: true });
   fs.copyFileSync(path.join(FRONT, "package-lock.json"), path.join(STAGE, "frontend", "package-lock.json"));

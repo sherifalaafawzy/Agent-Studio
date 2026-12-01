@@ -30,6 +30,52 @@ electron-builder (NSIS, per-user). The installed app starts the bundled server o
 serves the UI (`AGENT_STUDIO_WEB_DIR`), so the window, API and Live WebSocket share one origin. Closing the window stops
 the server and everything it started (process-tree kill).
 
+## What you get (1.0)
+- **Agents**: your own agents and agent teams on Google ADK (Pro/Flash tiering, sub-agents, verified file edits with rollback, sandboxed
+  code, MCP servers, skills, memory, knowledge/RAG), plus external coding agents over ACP (Claude Code, Cursor, Kiro, Codex...).
+- **Models**: any provider through LiteLLM (OpenAI, Anthropic, Google/Vertex, Bedrock, OpenRouter, Ollama, any OpenAI-compatible
+  endpoint), each with a hard spend cap enforced before every call.
+- **Build**: workflow editor with schedules, webhooks and notifications; Apps studio; Canvas; rich answers (tables, charts, maps).
+- **Trust**: guardrails, evaluations, security scorecard, red-team runners (promptfoo, garak, PyRIT), agent identity, AI-BOM.
+- **Talk**: live voice (local or Gemini Live with avatar) with a running cost meter. **Science Lab**, built-in docs and assistant,
+  deploy an agent to Claude Code. Three looks (Claude, OpenAI, Custom) in Settings > Appearance.
+
+## Privacy and security notes
+- **Local first.** The server listens on `127.0.0.1` only (random free port in the desktop app) and rejects foreign `Host`
+  headers and origins. Starting the app contacts nobody (LiteLLM's price and header lists are read from the copies inside the
+  package). There is no analytics and no automatic update check. Telemetry stays on this PC (Settings > Telemetry); forwarding
+  to your own collector is off until you set an address.
+- **What opening a page can contact.** *Settings* and *External agents* list installable coding agents: they read the public
+  ACP registry (`cdn.agentclientprotocol.com`) and ask npm (`registry.npmjs.org`, through the `npm` command if Node.js is installed)
+  for package versions. Nothing about you is sent; offline, a snapshot inside the app is used and the look-up is not repeated for
+  5 minutes. A provider you have not switched on never loads its live model list with sign-in found on this PC (gcloud, AWS,
+  an environment variable). A coding-agent program you installed yourself (for example Antigravity) may contact its own vendor
+  when Agent Studio runs it to read its version. Everything else (model calls, MCP servers, downloads) happens only when you use it.
+- **Your data** (chats, agents, settings, saved keys, tools installed later) lives in `%APPDATA%\Agent Studio\data`.
+- **Keys** are stored in the local database in that folder, are never returned by the API and are hidden in logs, exports and
+  the AI-BOM. They are **not encrypted separately**: anyone who can read your Windows profile can read them. Prefer
+  per-provider keys with low spend caps, and use `gcloud`/AWS profile sign-in where a provider offers it.
+- **Spend caps** apply to model calls made through Agent Studio's own providers. Agents driven over ACP (Claude Code, Cursor,
+  Kiro, ...) and cloud runtimes bill to their own accounts and are **not** under these caps; Agent Studio only logs what they report.
+- **Code and tools** run in a sandbox (Docker) that fails closed; without Docker, code execution stays off. Installed MCP
+  servers and agents act with the permissions you give them: read their entry on the MCP page first.
+- **Downloads on demand** (voice, guard and decision models, red-team tools, frameworks) show their size and licence first.
+  Some model licences limit commercial use (see `THIRD-PARTY-NOTICES.md`).
+- The installer is **not code-signed**. Check the SHA-256 on the release page against the file you downloaded.
+
+## Known limits (1.0)
+- Windows 10/11 x64 only; macOS and Linux were never run.
+- Not tested on a clean PC or VM (Python, Node.js, Ollama and Docker absence was simulated), nor with a real microphone in the
+  packaged window. Most cloud providers were not exercised live.
+- Small local models (for example an 8B model) often pick the wrong tool; that is the model, not the app.
+- No free "code" box in workflows (it would bypass the sandbox); no 3D molecule viewer; no Edison/AlphaEvolve adapters.
+- Text-size and corner settings do not scale every padding or icon; custom fonts must already be installed.
+
+## Licences
+Agent Studio's own code is not published under an open-source licence (all rights reserved by its author unless a `LICENSE`
+file says otherwise). Third-party software and models are listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md);
+release notes are in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Run from source (Windows)
 Prereqs: Python ≥ 3.11, Node ≥ 20.
 ```powershell
@@ -37,7 +83,7 @@ npm install            # root dev tooling (concurrently)
 npm run setup          # backend venv + pip deps + frontend deps  (one time)
 npm run dev            # API http://127.0.0.1:8765  +  UI http://127.0.0.1:3100
 ```
-Open http://127.0.0.1:3100 → Chat → provider **Mock** (default; no keys, no spend).
+Open http://127.0.0.1:3100 and follow the Setup guide (add a provider key, or install Ollama for local models). The offline **Mock** provider only appears when `AGENT_STUDIO_ENABLE_MOCK=1` (tests and demos).
 
 ```powershell
 npm test               # backend tests (guard, harness, sandbox, agents; Docker tests auto-skip without Docker)

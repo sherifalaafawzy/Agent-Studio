@@ -1,16 +1,17 @@
 # Agent Studio — Roadmap and Status
 
-_Last updated 2026-11-27._
+_Last updated 2026-11-30 (version 1.0.0)._
 
 Legend: ✅ done and verified · 🔄 in progress · ⏳ queued · ⚠️ built but not verified live
 
-## Verified test state (last independent check)
+## Verified test state (1.0.0, run one suite after another with nothing else running)
 
 | Suite | Result |
 |---|---|
-| Backend (after Phase 5) | 1818 passed, 100% statements (19,160) |
-| Backend (agent report, after Phase 6) | 2017 passed, 4 skipped, 100% (21,721) — not re-run by me |
-| Frontend (after Phase 6) | 106 files, 1501 tests, `tsc` clean |
+| Backend (`pytest --cov=app`, Docker Desktop running) | 3069 passed, 5 skipped, 0 failed, 100% statements (35,957) |
+| Frontend (`vitest run`) | 187 files, 2663 tests passed |
+| Type check | `tsc --noEmit` clean |
+| Dependencies | `npm audit --omit=dev` 0 vulnerabilities (root, frontend, electron); `pip-audit` no known vulnerabilities (112 pinned packages); `pip check` clean |
 
 Rules in force: 100% backend statement coverage; fakes only (no real installs, downloads or cloud calls); pins only to versions published at least 14 days ago; suites run one at a time.
 
@@ -77,7 +78,7 @@ Runtime targets (local, Docker, Vertex, Azure Foundry, AWS AgentCore) with plan,
 12. ✅ **Deploy an agent to Claude Code (the CLI)** — built (see docs page "Deploy an agent to Claude Code"). Agents > **Deploy to Claude Code…** (editor and list): **copy** the agent as a Claude Code subagent (`.claude/agents/<name>.md`: name, description, translated tool allowlist, model, preloaded skills; sub-agents exported too; skills copied to `.claude/skills/`; MCP servers to `.mcp.json`, to `claude mcp add-json --scope user` commands or inline in the agent file) or **live**: Claude Code calls the running agent through a new stateless MCP endpoint (`/agent-mcp/<agent>`, one `ask` tool, same scoped Bearer keys as `/v1`, local callers only; relay subagent `<name>-live`). A preview shows every file, command and diff, with what is **not carried over** (guardrails, memory, RAG, data, workflows, AG-UI, Live profile...); the write needs an explicit confirm, is checked against the preview hash, never replaces an existing file or server without its own tick (old copy kept in the data folder), stays inside the chosen folder, and writes no secrets (stored MCP credentials become `${VAR}`; key-like text is masked; the live key is created in the app, shown once, read from `AGENT_STUDIO_KEY`). Code: `backend/app/claude_code/`, `frontend/components/DeployClaude.tsx`.
 12a. ✅ **v0.1.0 completion round (2026-11-27)** — **Schedule trigger** (every N minutes / daily at a time / 5-part cron, local time; in-server clock started with the app; on/off state and bookkeeping in `workflow_schedules`, survives restarts, never exported; a missed time runs once or is skipped; never overlaps, max runs a day, switches itself off after 3 failures in a row; global pause; `origin=schedule` on runs; panel with next three times; Flows-table pill; AI-BOM count), **Notify me box** and an in-app **notification center** (bell with unread count in the sidebar, link to the run, mark read / delete / clear, optional desktop pop-up through the browser's own Notification API after you allow it; nothing leaves the computer), **Science debate** workflow template, **ready-made evaluation sets** (science citation validity and refusal behaviour), **Science Lab scorecard section**. Deliberately not built: a free code box (would bypass the sandbox and read-only guards), 3D molecule/protein viewers and deck.gl/H3 map layers (new pinned WASM/npm dependencies), named science sandbox images, Edison/AlphaEvolve adapters (terms unverified), science autonomy gating (needs per-step approval inside chat), multi-select layout tools for the workflow canvas.
 12b. ✅ **Windows desktop app (2026-11-27)** — `npm run pack` builds `electron/dist/Agent-Studio-Setup-0.1.0.exe` (~265 MB, NSIS, per-user, unsigned). Bundles a private Python 3.12 runtime + the backend's packages (no test tools) + the static UI; the server serves the UI on one loopback origin (`AGENT_STUDIO_WEB_DIR`, `app/desktop.py`, incl. the Next 16 `__next.a.b.__PAGE__.txt` mapping); Electron picks a free port, shows a splash, single instance, remembers the window, allows microphone/notifications only for its own origin, kills the server tree on quit. Uninstall keeps `%APPDATA%\Agent Studio\data` unless you choose to delete it. Verified on the installed app with a fresh data folder: pages load without console errors, Ollama chat and an agent turn work, no processes left after closing, clean silent uninstall. Optional engines still install on demand. Not verified: microphone in the packaged window, the installer on a second PC without Python/Node.
-13. ⏳ **Final full UI/UX and system testing** (release stage).
+13. ✅ **Final full UI/UX and system testing** — done for 1.0.0 (see the CHANGELOG): all suites above, a 492-page-load look audit, and the installed app exercised end to end. Honest gaps are listed under "Open items and risks" and in the README's Known limits.
 
 ---
 
