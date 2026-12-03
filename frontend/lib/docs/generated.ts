@@ -1337,13 +1337,13 @@ export const DOC_PAGES: DocPage[] = [
     "id": "the-list",
     "level": 2,
     "heading": "The list",
-    "body": "Servers are grouped as **Needs setup**, **Installed**, **Built-in tools** and **Available from the catalog**. Each row has a status dot and badges: *read-only* or *can write*, and *data leaves PC*. Search, filter by state (All, Ready, Off, Needs approval) and, under **More filters**, by access and by area. Arrow keys, Home, End and Enter work in the list."
+    "body": "Servers are grouped as **Needs setup**, **Installed**, **Built-in tools** and **Available from the catalog**. Each row has a status dot and badges: *read-only* or *can write*, and *data leaves PC*. A row of numbers above the list (All, Ready, Off, Needs setup, Needs approval, Has issues) doubles as the filter: press one to show only those servers, press it again to clear. Each row also shows how many tools the last test found. Search (press **/** to jump to it), sort **By status** or **By name** and, under **More filters**, filter by access and by area. Arrow keys, Home, End and Enter work in the list."
    },
    {
     "id": "the-details",
     "level": 2,
     "heading": "The details",
-    "body": "Pick a server and its details open on the right (on a phone, two screens with a Back button). Tabs:\n\n- **Overview.**\n- **Settings:** credentials, catalog settings and the panel for that server. For Playwright this holds the browser rules (keep allowed and blocked sites tight). Other servers have panels for the decision model, forecasting models, the trainer and cloud accounts.\n- **Tools:** what the server offers.\n- **Health and logs:** a **Test** button and the last result.\n\nRarely used options and **Delete** are under **Advanced**."
+    "body": "Pick a server and its details open on the right (on a phone, two screens with a Back button). Tabs:\n\n- **Overview.**\n- **Settings:** credentials, catalog settings and the panel for that server. For Playwright this holds the browser rules (keep allowed and blocked sites tight). Other servers have panels for the decision model, forecasting models, the trainer and cloud accounts.\n- **Tools:** what the server offers, with a filter box for long lists, a copy button per tool name and long descriptions folded behind **Show more**.\n- **Health and logs:** one status block (works, failed or not tested yet), a **Test** button, the error text with a **Copy error** button, and any issues the harness raised.\n\nUnder the title, one line shows the tool count and when it was last tested. The command or address has a copy button. Rarely used options are under **Advanced**; **Delete** sits apart in its own **Remove** section."
    },
    {
     "id": "add-a-server",
@@ -1375,7 +1375,7 @@ export const DOC_PAGES: DocPage[] = [
    "mcp-add",
    "mcp-mobile"
   ],
-  "words": 352
+  "words": 468
  },
  {
   "slug": "catalog",
@@ -2391,7 +2391,7 @@ export const DOC_PAGES: DocPage[] = [
     "id": "make-your-own",
     "level": 2,
     "heading": "Make your own",
-    "body": "Choose **Custom** and you get:\n\n1. **Colours.** Five per mode: page background, cards and panels, text, borders and the accent. Use the colour picker or type a hex value such as `#2563eb`. The hover, soft and muted shades, and the text colour that sits on the accent, are worked out for you. Light and dark are separate sets: switch between **Light colours** and **Dark colours** to edit each. **Start from Claude** or **Start from OpenAI** copies one of the built-in palettes as a starting point.\n2. **Success, warning and error colours** are optional. Leave them alone and the defaults are used.\n3. **Fonts.** One for the interface, one for titles and one for code. Type the name of a font that is **already installed on this PC**, or several separated by commas. Nothing is ever downloaded, so it works offline and nothing leaves your computer. If none of the fonts is found, a plain serif, sans-serif or monospace font is used instead.\n4. **Text size** (small, medium, large) and **corners** (sharp, default, round).\n\nThe **Preview** shows a sample card, buttons, a chart, a table and a code block in the colours you are editing, even when you are editing dark colours while the app is light.\n\n![Custom colours with the readability check](shot:appearance-custom)"
+    "body": "Choose **Custom** and you get:\n\n1. **Colours.** Five per mode: page background, cards and panels, text, borders and the accent. Use the colour picker or type a hex value such as `#2563eb`. The hover, soft and muted shades, and the text colour that sits on the accent, are worked out for you. Light and dark are separate sets: switch between **Light colours** and **Dark colours** to edit each. **Start from Claude** or **Start from OpenAI** copies one of the built-in palettes as a starting point.\n2. **Success, warning and error colours** are optional. Leave them alone and the defaults are used.\n3. **Fonts.** One for the interface, one for titles and one for code. Type the name of a font that is **already installed on this PC**, or several separated by commas. Nothing is ever downloaded, so it works offline and nothing leaves your computer. If none of the fonts is found, a plain serif, sans-serif or monospace font is used instead.\n4. **Text size** (small, medium, large) and **corners** (sharp, default, round).\n5. **Logo.** The mark in the corner of the sidebar: spark (the default), bolt, hexagon, diamond, orbit, bubble or target. It is saved in your theme file as `\"logo\"`, so it travels with your colours. The Claude and OpenAI looks always use the spark.\n\nThe **Preview** shows a sample card, buttons, a chart, a table and a code block in the colours you are editing, even when you are editing dark colours while the app is light.\n\n![Custom colours with the readability check](shot:appearance-custom)"
    },
    {
     "id": "the-readability-check",
@@ -2403,7 +2403,7 @@ export const DOC_PAGES: DocPage[] = [
     "id": "share-a-theme",
     "level": 2,
     "heading": "Share a theme",
-    "body": "**Export theme file** saves your colours, font names, size and corners as a small file. **Import** reads one back, from a file or pasted text. The file is checked field by field: only the known fields are accepted, fonts must be plain names, and nothing in it is ever run.\n\nYour look is part of a settings export (**Settings > Backup and history**) too. It contains no secrets."
+    "body": "**Export theme file** saves your colours, font names, size, corners and logo as a small file. **Import** reads one back, from a file or pasted text. The file is checked field by field: only the known fields are accepted, fonts must be plain names, and nothing in it is ever run.\n\nYour look is part of a settings export (**Settings > Backup and history**) too. It contains no secrets."
    },
    {
     "id": "good-to-know",
@@ -2416,7 +2416,7 @@ export const DOC_PAGES: DocPage[] = [
    "appearance-skins",
    "appearance-custom"
   ],
-  "words": 593
+  "words": 638
  },
  {
   "slug": "providers",

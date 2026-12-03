@@ -333,3 +333,27 @@ node scripts/theme-audit.mjs --ui http://127.0.0.1:3199 --out ..\theme-audit   #
 `--only claude-light,custom-dark`, `--desktop-only`, `--phone-only` and `--routes /agents/` narrow it. The report is `report.json`.
 Its measured rules are also tests: `frontend/tests/lib/theme-tokens.test.ts` (tokens, built-in looks readable) and
 `frontend/tests/lib/theme.test.ts` (a custom look is readable on every surface).
+
+
+## MCP servers view (2026-12-03)
+
+A pass on `/mcp/` only. Behaviour, API and test ids are unchanged.
+
+- **Summary strip.** Six tiles (All, Ready, Off, Needs setup, Needs approval, Has issues) replace the filter chips and are the filters. Pressing the active tile clears it. A line shows the tools found in tests.
+- **List.** Group headings with counts, sort by status or name, tool count and access in each row, titles on truncated names, one row height, `/` focuses search, arrows/Home/End/Enter, Escape clears search, "Clear search and filters" on an empty result.
+- **Detail.** Sticky head, one-line last-test summary, copy buttons for command/address, **Remove** separated from **Advanced**, credentials as tidy rows.
+- **Tools tab.** Filter box (6+ tools), count, copy name, long descriptions clamped to two lines with Show more, loading and empty states.
+- **Health tab.** One status block, last test time, copyable error, issues from the harness.
+- **Decision model.** Licence and security text collapsed behind "Read licence and security details" with a two-line summary.
+- **Phone.** Sticky Back row and tabs, 44px tap targets, tabs wrap instead of scrolling sideways.
+
+Follow-up fixes after review:
+- **Phone switch:** the 44px rule had padded the switch box and stretched the pill into a blob. It now keeps its 36x20 size and gets an invisible `:after` hit area (`inset:-12px -4px`), scoped to `.mcp-dtitle .switch`. Other switches (Settings page etc.) are not matched by that rule; checked in the CSS, not by a 375px Settings capture.
+- **Equal rows:** a row with no tool count now shows "Not tested yet" (or "Not added yet" for catalog entries), so every row has the same three lines.
+- **Tablet strip:** between 600 and 820px the six tiles stay on one row; the single-column list is the app's own layout there.
+- **Tools total** is a quiet caption aligned under the tiles. The copy button got a border and more contrast.
+- **Dark:** captured and looked at (list+detail, Tools, Health on desktop; Tools on phone). Tiles, selected row, status block, tool cards and the copy button read fine.
+
+Measured (capture script, 1440, 768 and 375 wide, light and dark): no horizontal scroll on any captured screen; no tap target under 44px on phone/tablet.
+Looked at by eye: light list+detail, Tools, Health, Settings on desktop; list, detail, Tools on phone and tablet; dark as listed above.
+**Not done / not reviewed:** the other dark phone/tablet shots were captured but not all opened; at 768 the list is a long single-column scroll (detail is a separate screen there); the backend cuts tool descriptions at 300 characters, so some end in an ellipsis that cannot be expanded.

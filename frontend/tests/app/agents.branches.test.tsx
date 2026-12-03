@@ -42,7 +42,7 @@ describe("Agents: edge cases", () => {
     const { container } = render(<AgentsPage />);
     await screen.findByDisplayValue("Engineer");
     const tree = container.querySelector("[data-tour='agent-tree']")!;
-    expect(tree).toHaveTextContent("└ Local qwen-7b 0 tools · mcp: fs,git");
+    expect(tree).toHaveTextContent("└ Local qwen-7b 0 tools · mcp: fs, git");
     expect(container.querySelector("[data-tour='agent-list']")).toHaveTextContent("custom");
   });
 

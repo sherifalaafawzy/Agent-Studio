@@ -54,16 +54,19 @@ export default function D1Panel({ onChange }: { onChange: () => void }) {
       <p className="small" style={{ margin: "8px 0" }}>{s.expect}</p>
       <div className="small mut">{hw.nvidia ? `GPU: ${hw.gpu} (CUDA ${hw.cuda ? hw.cuda.join(".") : "?"}, driver ${hw.driver})` : "No NVIDIA GPU detected"} · build: {hw.torch_build}
         {s.free_gb !== null ? ` · ${s.free_gb} GB free` : ""}</div>
-      {s.state !== "ready" && (
-        <details style={{ marginTop: 8 }} open={s.state === "not_installed"}>
-          <summary className="small">License: {s.license.name} - read before installing</summary>
-          <ul className="small" style={{ margin: "6px 0 0 18px" }}>{s.license.summary.map((t) => <li key={t}>{t}</li>)}</ul>
-          <a className="small" href={s.license.url} target="_blank" rel="noreferrer">Full license text</a>
-        </details>)}
-      <details style={{ marginTop: 6 }}>
-        <summary className="small">Security: this model ships code that runs on your machine</summary>
-        <p className="small mut" style={{ margin: "6px 0" }}>It is loaded with trust_remote_code from the exact commit <code>{s.revision.slice(0, 12)}</code> that was reviewed (never &quot;main&quot;).</p>
-        <ul className="small" style={{ margin: "0 0 0 18px" }}>{s.review_notes.map((t) => <li key={t}>{t}</li>)}</ul>
+      <div className="mcp-d1-summary small">
+        {s.state !== "ready" && <p>License: {s.license.name} - read before installing</p>}
+        <p>Security: this model ships code that runs on your machine, from one reviewed, pinned version.</p>
+      </div>
+      <details className="mcp-more mcp-d1-details" style={{ marginTop: 6 }}>
+        <summary>Read licence and security details</summary>
+        {s.state !== "ready" && <>
+          <h5>Licence: {s.license.name}</h5>
+          <ul className="small">{s.license.summary.map((t) => <li key={t}>{t}</li>)}</ul>
+          <a className="small" href={s.license.url} target="_blank" rel="noreferrer">Full license text</a></>}
+        <h5>Security review</h5>
+        <p className="small mut" style={{ margin: "0 0 6px" }}>It is loaded with trust_remote_code from the exact commit <code>{s.revision.slice(0, 12)}</code> that was reviewed (never &quot;main&quot;).</p>
+        <ul className="small">{s.review_notes.map((t) => <li key={t}>{t}</li>)}</ul>
       </details>
       {s.state !== "ready" && (
         <ul className="small" style={{ listStyle: "none", margin: "10px 0 0", padding: 0 }}>

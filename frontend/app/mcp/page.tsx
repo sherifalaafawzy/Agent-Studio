@@ -6,10 +6,11 @@ import { IPlus } from "@/components/Icons";
 import InfoTip from "@/components/InfoTip";
 import type { CatalogServer } from "@/components/CatalogMcp";
 import IssuesBar from "@/components/mcp/IssuesBar";
-import ServerList, { type AccessFilter } from "@/components/mcp/ServerList";
+import ServerList, { type AccessFilter, type Sort } from "@/components/mcp/ServerList";
+import SummaryStrip from "@/components/mcp/SummaryStrip";
 import ServerDetail from "@/components/mcp/ServerDetail";
 import AddServerFlow from "@/components/mcp/AddServerFlow";
-import { GROUPS, access, buildRows, usable, type Filter, type Issue, type Mcp, type Row } from "@/components/mcp/shared";
+import { GROUPS, access, buildRows, toolCount, usable, type Filter, type Issue, type Mcp, type Row } from "@/components/mcp/shared";
 import { usePageContext } from "@/lib/pagectx";
 
 const DOMAIN_LABEL: Record<string, string> = { accounting: "Accounting", sales: "Sales", marketing: "Marketing", manufacturing: "Manufacturing", engineering: "Engineering", data: "Data", "machine-learning": "Machine learning", "deep-learning": "Deep learning" };
@@ -28,6 +29,7 @@ function Mcps() {
   const [acc, setAcc] = useState<AccessFilter>("any");
   const [domain, setDomain] = useState("");
   const [q, setQ] = useState("");
+  const [sort, setSort] = useState<Sort>("status");
   const [adding, setAdding] = useState<{ start: string | null } | null>(null);
   const [err, setErr] = useState("");
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -48,20 +50,28 @@ function Mcps() {
   const rows = useMemo(() => buildRows(all, catalog), [all, catalog]);
   const domains = useMemo(() => [...new Set(catalog.flatMap((c) => c.domains))].sort().map((id) => ({ id, label: DOMAIN_LABEL[id] ?? id })), [catalog]);
 
+  const issueSources = useMemo(() => new Set(issues.map((i) => i.source)), [issues]);
   const match = (r: Row) => {
     const m = r.m;
     if (filter !== "all") {
       if (!m) return false;
-      if (filter === "ready" ? !usable(m) : filter === "off" ? m.enabled || m.status === "pending_approval" : m.status !== "pending_approval") return false;
+      if (filter === "setup") { if (r.group !== "setup") return false; }
+      else if (filter === "issues") { if (!issueSources.has(r.id)) return false; }
+      else if (filter === "ready" ? !usable(m) : filter === "off" ? m.enabled || m.status === "pending_approval" : m.status !== "pending_approval") return false;
     }
     if (acc !== "any" && access(r.c) !== acc) return false;
     if (domain && !r.c?.domains.includes(domain)) return false;
     return !q || `${r.label} ${r.description} ${r.id} ${r.c?.publisher ?? ""}`.toLowerCase().includes(q.toLowerCase());
   };
-  const shown = rows.filter(match);
+  const matched = rows.filter(match);
+  const shown = sort === "name" ? [...matched].sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: "base" })) : matched;
   const ordered = GROUPS.flatMap((g) => shown.filter((r) => r.group === g.id));
   const counts: Record<Filter, number> = { all: all.length, ready: all.filter(usable).length,
-    off: all.filter((m) => !m.enabled && m.status !== "pending_approval").length, pending: all.filter((m) => m.status === "pending_approval").length };
+    off: all.filter((m) => !m.enabled && m.status !== "pending_approval").length, pending: all.filter((m) => m.status === "pending_approval").length,
+    setup: rows.filter((r) => r.m && r.group === "setup").length, issues: all.filter((m) => issueSources.has(m.id)).length };
+  const toolsKnown = all.reduce<number | null>((n, m) => { const t = toolCount(m); return t === null ? n : (n ?? 0) + t; }, null);
+  const searching = !!(q || domain || acc !== "any" || filter !== "all");
+  const clearAll = () => { setQ(""); setDomain(""); setAcc("any"); setFilter("all"); };
 
   // Desktop shows a detail panel from the start: the deep-linked server, or the first one in the list.
   useEffect(() => {
@@ -87,17 +97,20 @@ function Mcps() {
       <div className="page-head"><h2>MCP servers</h2><InfoTip id="mcp" /><span className="grow" />
         <button className="acc" onClick={() => setAdding({ start: null })} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IPlus size={15} />Add server</button></div>
       <p className="page-sub">Tools your agents can use. Local servers run on this machine at pinned versions (filesystem and git are limited to the workspace). Give servers to agents in <a href="/agents/">Agent Studio</a>.</p>
+      <SummaryStrip counts={counts} filter={filter} onFilter={setFilter} tools={toolsKnown} view={view} />
       <IssuesBar issues={issues} onChange={reload} onOpen={(s) => { if (rows.some((r) => r.id === s)) pick(s); }} />
       {err && <p className="err">{err}</p>}
       <div className="mcp-split" data-view={view}>
         <aside className="mcp-list" aria-label="Servers">
-          <ServerList rows={shown} loading={list === null && !err} sel={sel} onSelect={pick} issueSources={new Set(issues.map((i) => i.source))}
-            q={q} setQ={setQ} filter={filter} setFilter={setFilter} counts={counts} acc={acc} setAcc={setAcc} domain={domain} setDomain={setDomain} domains={domains} />
+          <ServerList rows={shown} loading={list === null && !err} sel={sel} onSelect={pick} issueSources={issueSources}
+            q={q} setQ={setQ} sort={sort} setSort={setSort} acc={acc} setAcc={setAcc} domain={domain} setDomain={setDomain} domains={domains} searching={searching} onClear={clearAll} />
         </aside>
         <section className="mcp-detail" aria-label="Server details" data-tour="mcp-detail">
           {selRow
             ? <ServerDetail key={selRow.id} row={selRow} issues={issues.filter((i) => i.source === selRow.id)} onChange={reload} onBack={back} headRef={headRef} onAdd={(id) => setAdding({ start: id })} />
-            : <div className="empty">{err ? "No servers to show." : list === null ? "Loading…" : "Pick a server on the left to see its settings."}</div>}
+            : list === null && !err
+              ? <div className="mcp-detail-skel" aria-busy="true"><span className="sr-only">Loading…</span><div className="skeleton" style={{ height: 48, width: "55%" }} /><div className="skeleton" style={{ height: 28, width: "80%" }} /><div className="skeleton" style={{ height: 140 }} /></div>
+              : <div className="empty">{err ? "No servers to show." : "Pick a server on the left to see its settings."}</div>}
         </section>
       </div>
       {adding && <AddServerFlow catalog={catalog} startWith={adding.start} onClose={() => setAdding(null)} onAdded={(id) => { pending.current = id; setCatalogDone(false); reload(); pick(id); }} />}

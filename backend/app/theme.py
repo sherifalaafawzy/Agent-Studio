@@ -21,6 +21,7 @@ SKINS = ("claude", "openai", "custom")
 MODES = ("system", "light", "dark")
 SIZES = ("s", "m", "l")
 RADII = ("sharp", "default", "round")
+LOGOS = ("spark", "bolt", "hexagon", "diamond", "orbit", "bubble", "target")   # drawn by frontend components/Logo.tsx
 COLOR_FIELDS = ("bg", "surface", "text", "border", "accent")
 STATUS_FIELDS = ("ok", "warn", "bad")
 FONT_KEYS = ("ui_font", "heading_font", "code_font")
@@ -53,6 +54,7 @@ DEFAULT_CUSTOM = {
     "code_font": "Cascadia Code, Consolas, monospace",
     "size": "m",
     "radius": "default",
+    "logo": "spark",
 }
 DEFAULT = {"skin": "claude", "mode": "system", "custom": DEFAULT_CUSTOM, "compiled": None}
 
@@ -106,6 +108,9 @@ def validate_custom(c: object) -> dict:
     if c.get("radius", "default") not in RADII:
         raise ThemeError("radius must be sharp, default or round")
     out["size"], out["radius"] = c.get("size", "m"), c.get("radius", "default")
+    if c.get("logo", "spark") not in LOGOS:
+        raise ThemeError("logo must be one of: " + ", ".join(LOGOS))
+    out["logo"] = c.get("logo", "spark")
     return out
 
 

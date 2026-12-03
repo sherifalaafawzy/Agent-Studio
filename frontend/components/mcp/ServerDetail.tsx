@@ -11,6 +11,8 @@ import TimeSeriesPanel from "@/components/TimeSeriesPanel";
 import TrainerPanel from "@/components/TrainerPanel";
 import CloudAccounts from "@/components/CloudAccounts";
 import BrandIcon from "@/components/BrandIcon";
+import CopyButton from "./CopyButton";
+import ToolList, { type ToolInfo } from "./ToolList";
 import { access, ago, leavesPc, type Issue, type Row, type Test } from "./shared";
 
 type Tab = "overview" | "settings" | "tools" | "health";
@@ -47,17 +49,26 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
     catch (e) { toast((e as Error).message, "err"); }
   }
 
-  const where = m ? (m.transport === "http" ? m.url : [m.command, ...(m.args ?? [])].filter(Boolean).join(" ")) : "";
-  const names = test?.ok ? test.tools : m?.last_test?.ok ? (m.last_test.names ?? []).map((n) => ({ name: n, description: "" })) : undefined;
+  const where = m ? (m.transport === "http" ? m.url ?? "" : [m.command, ...(m.args ?? [])].filter(Boolean).join(" ")) : "";
+  const whereWhat = m?.transport === "http" ? "address" : "command";
+  const tools: ToolInfo[] | undefined = test?.ok ? (test.tools ?? []) : m?.last_test?.ok ? (m.last_test.names ?? []).map((n) => ({ name: n, description: "" })) : undefined;
+  const lt = m?.last_test ?? null;
   const acc = access(c);
+
+  // one line under the name: what the last test found
+  const lastLine = !m ? null
+    : test ? (test.ok ? <span className="small mut">{test.tools?.length ?? 0} tools · tested just now</span> : <span className="small mcp-badtext">Test failed just now</span>)
+    : lt?.ok ? <span className="small mut">{lt.tools} tools · tested {ago(lt.ts)}</span>
+    : lt ? <span className="small mcp-badtext">Last test failed · {ago(lt.ts)}</span>
+    : <span className="small mut">Not tested yet</span>;
 
   const head = (
     <div className="mcp-dhead">
-      <button className="ghost small mcp-back" onClick={onBack}>← All servers</button>
+      <div className="mcp-backrow"><button className="ghost small mcp-back" onClick={onBack}>← All servers</button><span className="mcp-back-name" aria-hidden="true">{row.label}</span></div>
       <div className="mcp-dtitle">
-        <BrandIcon id={row.id} label={row.label} size={44} />
+        <BrandIcon id={row.id} label={row.label} size={48} />
         <div className="grow" style={{ minWidth: 0 }}>
-          <h3 ref={headRef} tabIndex={-1}>{row.label}</h3>
+          <h3 ref={headRef} tabIndex={-1} title={row.label}>{row.label}</h3>
           <div className="mcp-row-badges">
             {m ? <span className={`pill ${row.tone}`}>{row.statusText}</span> : <span className="pill">not added</span>}
             {m?.default_on && <span className="pill" title="Attached to every agent">default</span>}
@@ -66,8 +77,8 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
             {leavesPc(m, c) && <span className="pill">data leaves PC</span>}
             {m && !m.builtin && !c && <span className="pill">{m.status === "pending_approval" ? "agent-proposed" : "added by you"}</span>}
             {m?.builtin && <span className="pill">built-in</span>}
-            {m?.last_test?.ok && <span className="small mut">{m.last_test.tools} tools · tested {ago(m.last_test.ts)}</span>}
           </div>
+          {lastLine && <div className="mcp-dmeta">{lastLine}</div>}
         </div>
         {m
           ? <label className="switch" title={m.enabled ? "Turn off" : m.status === "pending_approval" ? "Approve & turn on" : "Turn on"}>
@@ -92,7 +103,7 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
   if (!m) {
     return (
       <div className="mcp-detail-in">
-        {head}
+        <div className="mcp-sticky">{head}</div>
         <div className="mcp-dbody">
           <p style={{ marginTop: 0 }}>{row.description}</p>
           {catalogInfo}
@@ -102,13 +113,19 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
     );
   }
 
+  // Health: one block that says where things stand, then the issues the harness raised
+  const healthTone = test ? (test.ok ? "ok" : "bad") : lt ? (lt.ok ? "ok" : "bad") : "";
+  const errText = test && !test.ok ? test.error ?? "" : lt && !lt.ok ? lt.error ?? "" : "";
+
   return (
     <div className="mcp-detail-in">
-      {head}
-      <div className="mcp-tabs" role="tablist" aria-label={`${row.label} sections`}>
-        {TABS.map(([id, label]) => (
-          <button key={id} role="tab" id={`mcp-tab-${id}`} aria-selected={tab === id} aria-controls="mcp-tabpanel" className={`tab ${tab === id ? "on" : ""}`} onClick={() => setTab(id)}>
-            {label}{id === "health" && issues.length > 0 && <span className="pill bad">{issues.length}</span>}</button>))}
+      <div className="mcp-sticky">
+        {head}
+        <div className="mcp-tabs" role="tablist" aria-label={`${row.label} sections`}>
+          {TABS.map(([id, label]) => (
+            <button key={id} role="tab" id={`mcp-tab-${id}`} aria-selected={tab === id} aria-controls="mcp-tabpanel" className={`tab ${tab === id ? "on" : ""}`} onClick={() => setTab(id)}>
+              {label}{id === "health" && issues.length > 0 && <span className="pill bad">{issues.length}</span>}</button>))}
+        </div>
       </div>
       <div className="mcp-dbody" role="tabpanel" id="mcp-tabpanel" aria-labelledby={`mcp-tab-${tab}`}>
         {tab === "overview" && <>
@@ -116,6 +133,7 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
           {m.status === "pending_approval" && <div className="section-note"><IShield size={16} /><span>An agent proposed this server. Check how it runs on the Settings tab before switching it on — it runs on your machine.</span></div>}
           <div className="kv mcp-kv">
             <span>Runs</span><span>{m.transport === "http" ? "On a remote server (HTTP)" : "On this PC, as a local command"}</span>
+            {where && <><span>{m.transport === "http" ? "Address" : "Command"}</span><span className="mcp-cmd"><code title={where}>{where}</code><CopyButton text={where} what={whereWhat} /></span></>}
             <span>Used by</span><span>{m.used_by.length ? m.used_by.map((a) => <a key={a.id} href="/agents/" className="pill">{a.name}</a>) : "No agent yet — give it to one in Agent Studio."}</span>
           </div>
           {catalogInfo}
@@ -125,13 +143,14 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
           {m.requires_env.length > 0 && <section className="mcp-sec">
             <h4>Credentials</h4>
             <p className="small mut">Stored on this PC. A saved value is never shown again.</p>
-            {m.requires_env.map((k) => (
-              <div className="row" key={k} style={{ gap: 6 }}>
-                <span className="small" style={{ display: "inline-flex", gap: 5, alignItems: "center", color: "var(--fg2)" }}><IKey size={13} />{k}</span>
-                {m.env_set[k] && !env[k] ? <span className="pill ok">stored</span> : null}
-                <input type="password" autoComplete="off" placeholder={m.env_set[k] ? "replace…" : "paste value"} value={env[k] ?? ""} onChange={(e) => setEnv({ ...env, [k]: e.target.value })} style={{ flex: 1, minWidth: 120 }} />
-                <button disabled={!env[k]} onClick={() => put({ env: { [k]: env[k] }, enabled: true }, `${m.label}: ${k} saved`)}>Save</button>
-              </div>))}
+            <div className="mcp-creds">
+              {m.requires_env.map((k) => (
+                <div className="mcp-cred" key={k}>
+                  <span className="mcp-cred-name"><IKey size={13} />{k}{m.env_set[k] && !env[k] ? <span className="pill ok">stored</span> : null}</span>
+                  <input type="password" autoComplete="off" aria-label={`${k} value`} placeholder={m.env_set[k] ? "replace…" : "paste value"} value={env[k] ?? ""} onChange={(e) => setEnv({ ...env, [k]: e.target.value })} />
+                  <button disabled={!env[k]} onClick={() => put({ env: { [k]: env[k] }, enabled: true }, `${m.label}: ${k} saved`)}>Save</button>
+                </div>))}
+            </div>
           </section>}
 
           {c && c.installed && <section className="mcp-sec">
@@ -153,34 +172,55 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
 
           <details className="mcp-more mcp-adv"><summary>Advanced</summary>
             <div className="small mut" style={{ margin: "6px 0 2px" }}>How it runs</div>
-            <code className="small" style={{ wordBreak: "break-all", display: "block" }}>{m.transport === "http" ? "HTTP" : "local"} · {where}</code>
-            {!m.builtin && <div style={{ marginTop: 12 }}><button className="ghost small danger" title="Delete" onClick={remove}><ITrash size={14} />Delete server</button></div>}
+            <div className="mcp-cmd"><code className="small" title={where}>{m.transport === "http" ? "HTTP" : "local"} · {where}</code><CopyButton text={where} what={whereWhat} /></div>
           </details>
+
+          {!m.builtin && <section className="mcp-sec mcp-danger">
+            <h4>Remove</h4>
+            <p className="small mut">Takes this server out of Agent Studio. You can add it again later.</p>
+            <div><button className="ghost small danger" title="Delete" onClick={remove}><ITrash size={14} />Delete server</button></div>
+          </section>}
         </>}
 
         {tab === "tools" && <>
-          <div className="row" style={{ marginBottom: 10 }}>
+          <div className="mcp-toolbar">
             <button className="ghost small" disabled={!m.ready || testing} onClick={runTest} title={m.ready ? "Start it, list its tools, stop it" : "Turn it on (and add credentials) first"}><IPlay size={13} />{testing ? "Starting…" : "List tools"}</button>
-            <span className="small mut">{names ? `${names.length} tools` : "Starts the server briefly to ask what it offers."}</span>
+            <span className="small mut">{tools ? `${tools.length} ${tools.length === 1 ? "tool" : "tools"}` : "Starts the server briefly to ask what it offers."}</span>
           </div>
-          {names?.length ? <dl className="mcp-toolist">{names.map((t) => <div key={t.name}><dt><code>{t.name}</code></dt>{t.description && <dd className="small mut">{t.description}</dd>}</div>)}</dl>
-            : <div className="empty small">No tools listed yet.</div>}
+          {testing && <div className="mcp-loading" role="status" aria-live="polite"><div className="skeleton" /><div className="skeleton" /><div className="skeleton" /><span className="small mut">Starting the server… the first run may download it.</span></div>}
+          {!testing && tools?.length ? <>
+            {tools.every((t) => !t.description) && <p className="small mut" style={{ margin: 0 }}>These names come from the last test. Press List tools to read what each one does.</p>}
+            <ToolList tools={tools} />
+          </>
+            : !testing && <><div className="empty small">No tools listed yet.</div>
+              {!m.ready && <p className="small mut" style={{ margin: 0 }}>Turn the server on (and add its credentials) first, then list its tools.</p>}</>}
         </>}
 
         {tab === "health" && <>
-          <div className="row" style={{ marginBottom: 10 }}>
+          <div className={`mcp-health ${healthTone}`} role="status" aria-live="polite">
+            <span className="mcp-health-ico" aria-hidden>{healthTone === "ok" ? "✓" : healthTone === "bad" ? "!" : "–"}</span>
+            <div className="mcp-health-main">
+              {testing && <p className="mcp-health-title">Starting the server… the first run may download it.</p>}
+              {!testing && test?.ok && <p className="mcp-health-title">Works: {test.tools?.length} tools.</p>}
+              {!testing && test && !test.ok && <p className="mcp-health-title">Could not start it.</p>}
+              {!testing && !test && lt?.ok && <p className="mcp-health-title">Last test passed: {lt.tools} tools · tested {ago(lt.ts)}</p>}
+              {!testing && !test && lt && !lt.ok && <p className="mcp-health-title">Failed the last test · {ago(lt.ts)}</p>}
+              {!testing && !test && !lt && <p className="mcp-health-title">Not tested yet.</p>}
+              {!testing && !test && !lt && <p className="small mut">Test starts it, lists its tools and stops it again.</p>}
+            </div>
             <button className="ghost small" disabled={!m.ready || testing} onClick={runTest} title={m.ready ? "Start it, list its tools, stop it" : "Turn it on (and add credentials) first"}>
               <IPlay size={13} />{testing ? "Starting… (first run downloads it)" : "Test"}</button>
           </div>
-          {test?.ok && <p className="small" style={{ color: "var(--ok-text)" }}>Works: {test.tools?.length} tools.</p>}
-          {test && !test.ok && <div className="small err">{test.error}</div>}
-          {!test && m.last_test?.ok && <p className="small mut">Last test passed: {m.last_test.tools} tools · tested {ago(m.last_test.ts)}</p>}
-          {!test && m.last_test && !m.last_test.ok && <div className="small err" title={m.last_test.error}>Last test: {m.last_test.error}</div>}
-          {!test && !m.last_test && <p className="small mut">Not tested yet.</p>}
-          <h4 style={{ marginTop: 16 }}>Issues from the harness</h4>
-          {issues.length ? <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{issues.map((i) => <li key={i.id}><b>{i.title}</b> — {i.suggestion}</li>)}</ul>
-            : <p className="small mut" style={{ margin: 0 }}>None open. The harness raises an issue here when this server crashes or fails to start.</p>}
-          {issues.length > 0 && <p className="small mut">Use the &ldquo;Needs attention&rdquo; bar at the top to debug or dismiss them.</p>}
+          {!testing && test && !test.ok && <div className="small err mcp-errbox">{test.error}</div>}
+          {!testing && !test && lt && !lt.ok && <div className="small err mcp-errbox" title={lt.error}>Last test: {lt.error}</div>}
+          {!testing && errText && <div><CopyButton text={errText} what="error text" label="Copy error" /></div>}
+
+          <section className="mcp-sec" style={{ borderBottom: 0, paddingBottom: 0 }}>
+            <h4>Issues from the harness</h4>
+            {issues.length ? <ul className="small mcp-issuelist">{issues.map((i) => <li key={i.id}><b>{i.title}</b> — {i.suggestion}</li>)}</ul>
+              : <p className="small mut" style={{ margin: 0 }}>None open. The harness raises an issue here when this server crashes or fails to start.</p>}
+            {issues.length > 0 && <p className="small mut" style={{ margin: 0 }}>Use the &ldquo;Needs attention&rdquo; bar at the top to debug or dismiss them.</p>}
+          </section>
         </>}
       </div>
     </div>

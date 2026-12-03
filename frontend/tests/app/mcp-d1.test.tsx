@@ -78,6 +78,21 @@ describe("Decision model panel: install", () => {
     expect(count(calls, "POST", "/api/d1/install")).toBe(0);                                  // nothing happens by itself
   });
 
+  it("keeps the long license and security text behind one disclosure, with a short summary showing", async () => {
+    setup(d1());
+    await openSettings();
+    const p = within(await waitFor(() => { const e = panel(); expect(e).toBeTruthy(); return e; }));
+    expect(p.getByText("License: LFM Open License v1.0 - read before installing")).toBeInTheDocument();
+    expect(p.getByText(/Security: this model ships code that runs on your machine/)).toBeInTheDocument();
+    const summary = p.getByText("Read licence and security details");
+    const details = summary.closest("details") as HTMLDetailsElement;
+    expect(details.open).toBe(false);                                                         // folded until asked for
+    await userEvent.click(summary);
+    expect(details.open).toBe(true);
+    expect(within(details).getByText("Commercial use only under US$10M revenue.")).toBeVisible();
+    expect(within(details).getByRole("link", { name: "Full license text" })).toBeInTheDocument();
+  });
+
   it("will not install until the license is accepted, then sends the choice and shows progress", async () => {
     const t = toasts();
     const { calls } = setup(d1(), {

@@ -26,6 +26,7 @@ Choose **Custom** and you get:
 2. **Success, warning and error colours** are optional. Leave them alone and the defaults are used.
 3. **Fonts.** One for the interface, one for titles and one for code. Type the name of a font that is **already installed on this PC**, or several separated by commas. Nothing is ever downloaded, so it works offline and nothing leaves your computer. If none of the fonts is found, a plain serif, sans-serif or monospace font is used instead.
 4. **Text size** (small, medium, large) and **corners** (sharp, default, round).
+5. **Logo.** The mark in the corner of the sidebar: spark (the default), bolt, hexagon, diamond, orbit, bubble or target. It is saved in your theme file as `"logo"`, so it travels with your colours. The Claude and OpenAI looks always use the spark.
 
 The **Preview** shows a sample card, buttons, a chart, a table and a code block in the colours you are editing, even when you are editing dark colours while the app is light.
 
@@ -37,7 +38,7 @@ Below the colours, **Readability** measures your choices the way the web accessi
 
 ## Share a theme
 
-**Export theme file** saves your colours, font names, size and corners as a small file. **Import** reads one back, from a file or pasted text. The file is checked field by field: only the known fields are accepted, fonts must be plain names, and nothing in it is ever run.
+**Export theme file** saves your colours, font names, size, corners and logo as a small file. **Import** reads one back, from a file or pasted text. The file is checked field by field: only the known fields are accepted, fonts must be plain names, and nothing in it is ever run.
 
 Your look is part of a settings export (**Settings > Backup and history**) too. It contains no secrets.
 

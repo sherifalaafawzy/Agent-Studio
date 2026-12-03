@@ -37,9 +37,9 @@ function Tree({ id, agents, depth = 0 }: { id: string; agents: Agent[]; depth?: 
   const a = agents.find((x) => x.id === id);
   if (!a || depth > 4) return null;
   return (
-    <div style={{ marginLeft: depth * 18 }}>
-      <div className="small">{depth ? "└ " : ""}<b>{a.name}</b> <span className={`pill ${a.tier === "pro" ? "ok" : ""}`}>{a.tier === "custom" ? a.model : a.tier}</span>{" "}
-        <span className="mut">{a.tools.length} tools{a.mcp.length ? ` · mcp: ${a.mcp.join(",")}` : ""}</span></div>
+    <div style={{ marginLeft: depth * 18, minWidth: 0, overflowWrap: "anywhere" }}>
+      <div className="small" style={{ overflowWrap: "anywhere" }}>{depth ? "└ " : ""}<b>{a.name}</b> <span className={`pill ${a.tier === "pro" ? "ok" : ""}`}>{a.tier === "custom" ? a.model : a.tier}</span>{" "}
+        <span className="mut">{a.tools.length} tools{a.mcp.length ? ` · mcp: ${a.mcp.join(", ")}` : ""}</span></div>
       {a.sub_agents.map((s) => <Tree key={s} id={s} agents={agents} depth={depth + 1} />)}
     </div>
   );

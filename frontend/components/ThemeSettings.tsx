@@ -4,10 +4,11 @@
 // fonts already installed on this PC).
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import InfoTip from "./InfoTip";
+import { LogoMark } from "./Logo";
 import { toast } from "./Nav";
 import {
-  COLOR_FIELDS, MODES, PRESETS, STATUS_FIELDS, effectiveMode, contrastReport, deriveVars, exportTheme, getSaveState, getTheme, isHex, parseFonts,
-  parseThemeFile, patchCustom, resetCustom, resetTheme, setMode, setSkin, setTheme, subscribeTheme, type Custom, type Mode, type Palette, type Radius, type Size, type Skin,
+  COLOR_FIELDS, LOGOS, LOGO_LABELS, MODES, PRESETS, STATUS_FIELDS, effectiveMode, contrastReport, deriveVars, exportTheme, getSaveState, getTheme, isHex, parseFonts,
+  parseThemeFile, patchCustom, resetCustom, resetTheme, setMode, setSkin, setTheme, subscribeTheme, type Custom, type LogoId, type Mode, type Palette, type Radius, type Size, type Skin,
 } from "@/lib/theme";
 
 const LABELS: Record<keyof Palette, [string, string]> = {
@@ -184,6 +185,14 @@ export default function ThemeSettings() {
             {STATUS_FIELDS.map((k) => <ColorRow key={"s" + k} label={STATUS_LABELS[k]} hint="Used for badges and messages (text is adjusted to stay readable)" value={c.status![k]}
               onChange={(v) => patchCustom({ status: { ...c.status!, [k]: v } })} />)}
           </div>}
+        </div>
+
+        <div className="card" data-testid="theme-logo">
+          <div className="card-head"><b>Logo</b></div>
+          <div className="card-desc">The mark in the corner of the sidebar. It is kept in your theme file as <code>logo</code>.</div>
+          <Radios<LogoId> label="Logo" className="th-logos" value={c.logo} onChange={(k) => patchCustom({ logo: k })}
+            options={LOGOS.map((k) => ({ value: k, className: "th-logo", attrs: { "data-logo-option": k, title: LOGO_LABELS[k] },
+              node: (<><span className="brand-mark" aria-hidden><LogoMark id={k} size={18} /></span><span className="small">{LOGO_LABELS[k]}</span></>) }))} />
         </div>
 
         <div className="card" data-testid="theme-contrast">

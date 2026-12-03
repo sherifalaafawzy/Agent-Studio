@@ -168,6 +168,8 @@ describe("theme files", () => {
     [{ ...DEFAULT_CUSTOM, ui_font: "evil; }" }, "ui font"],
     [{ ...DEFAULT_CUSTOM, size: "xl" }, "Size must be"],
     [{ ...DEFAULT_CUSTOM, radius: "blob" }, "Radius must be"],
+    [{ ...DEFAULT_CUSTOM, logo: "skull" }, "Logo must be one of"],
+    [{ ...DEFAULT_CUSTOM, logo: 3 }, "Logo must be one of"],
   ])("refuses %j", (c, msg) => {
     const r = validateCustom(c);
     expect(r.ok).toBe(false);

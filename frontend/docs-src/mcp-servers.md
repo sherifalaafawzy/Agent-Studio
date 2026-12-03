@@ -12,7 +12,7 @@ routes: /mcp/
 
 ## The list
 
-Servers are grouped as **Needs setup**, **Installed**, **Built-in tools** and **Available from the catalog**. Each row has a status dot and badges: *read-only* or *can write*, and *data leaves PC*. Search, filter by state (All, Ready, Off, Needs approval) and, under **More filters**, by access and by area. Arrow keys, Home, End and Enter work in the list.
+Servers are grouped as **Needs setup**, **Installed**, **Built-in tools** and **Available from the catalog**. Each row has a status dot and badges: *read-only* or *can write*, and *data leaves PC*. A row of numbers above the list (All, Ready, Off, Needs setup, Needs approval, Has issues) doubles as the filter: press one to show only those servers, press it again to clear. Each row also shows how many tools the last test found. Search (press **/** to jump to it), sort **By status** or **By name** and, under **More filters**, filter by access and by area. Arrow keys, Home, End and Enter work in the list.
 
 ## The details
 
@@ -20,10 +20,10 @@ Pick a server and its details open on the right (on a phone, two screens with a 
 
 - **Overview.**
 - **Settings:** credentials, catalog settings and the panel for that server. For Playwright this holds the browser rules (keep allowed and blocked sites tight). Other servers have panels for the decision model, forecasting models, the trainer and cloud accounts.
-- **Tools:** what the server offers.
-- **Health and logs:** a **Test** button and the last result.
+- **Tools:** what the server offers, with a filter box for long lists, a copy button per tool name and long descriptions folded behind **Show more**.
+- **Health and logs:** one status block (works, failed or not tested yet), a **Test** button, the error text with a **Copy error** button, and any issues the harness raised.
 
-Rarely used options and **Delete** are under **Advanced**.
+Under the title, one line shows the tool count and when it was last tested. The command or address has a copy button. Rarely used options are under **Advanced**; **Delete** sits apart in its own **Remove** section.
 
 ## Add a server
 

@@ -9,9 +9,13 @@ export type Palette = { bg: string; surface: string; text: string; border: strin
 export type Status = { ok: string; warn: string; bad: string };
 export type Size = "s" | "m" | "l";
 export type Radius = "sharp" | "default" | "round";
+/** The marks a theme can put in the corner of the sidebar (drawn in components/Logo.tsx; the server accepts the same list). */
+export const LOGOS = ["spark", "bolt", "hexagon", "diamond", "orbit", "bubble", "target"] as const;
+export type LogoId = (typeof LOGOS)[number];
+export const LOGO_LABELS: Record<LogoId, string> = { spark: "Spark", bolt: "Bolt", hexagon: "Hexagon", diamond: "Diamond", orbit: "Orbit", bubble: "Bubble", target: "Target" };
 export type Custom = {
   light: Palette; dark: Palette; status: Status | null;
-  ui_font: string; heading_font: string; code_font: string; size: Size; radius: Radius;
+  ui_font: string; heading_font: string; code_font: string; size: Size; radius: Radius; logo: LogoId;
 };
 export type Vars = Record<string, string>;
 export type Compiled = { light: Vars; dark: Vars };
@@ -36,7 +40,7 @@ export const DEFAULT_CUSTOM: Custom = {
   dark: { bg: "#1b1b1a", surface: "#242423", text: "#f1f1ee", border: "#3a3a37", accent: "#6ea0ff" },
   status: null,
   ui_font: "Segoe UI, system-ui, sans-serif", heading_font: "Georgia, serif", code_font: "Cascadia Code, Consolas, monospace",
-  size: "m", radius: "default",
+  size: "m", radius: "default", logo: "spark",
 };
 export const DEFAULT_THEME: ThemeConfig = { skin: "claude", mode: "system", custom: DEFAULT_CUSTOM, compiled: null };
 
@@ -205,7 +209,9 @@ export function validateCustom(c: unknown): Parsed<Custom> {
   const size = (o.size ?? "m") as Size, radius = (o.radius ?? "default") as Radius;
   if (!["s", "m", "l"].includes(size)) return { ok: false, error: "Size must be s, m or l" };
   if (!["sharp", "default", "round"].includes(radius)) return { ok: false, error: "Radius must be sharp, default or round" };
-  return { ok: true, value: { light: light.value, dark: dark.value, status, ui_font: fonts.ui_font!, heading_font: fonts.heading_font!, code_font: fonts.code_font!, size, radius } };
+  const logo = (o.logo ?? "spark") as LogoId;
+  if (!LOGOS.includes(logo)) return { ok: false, error: `Logo must be one of: ${LOGOS.join(", ")}` };
+  return { ok: true, value: { light: light.value, dark: dark.value, status, ui_font: fonts.ui_font!, heading_font: fonts.heading_font!, code_font: fonts.code_font!, size, radius, logo } };
 }
 
 export const THEME_FILE = "agent-studio-theme";

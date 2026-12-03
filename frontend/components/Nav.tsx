@@ -7,6 +7,7 @@ import { getTheme, loadLocal, setMode, setTheme as setThemeNow, subscribeTheme, 
 import { IAgents, IBook, IChat, ICoin, IGear, IGrid, IHelp, ISetup, IKnowledge, IMonitor, IMoon, IPlug, IPlus, IPulse, IServer, ISide, ISun, ITimeline, IX, Spark, IBrain, IShield, ICatalog, ILock, IFlask, IMic, IArchive, IFlow, IApp, IAtom } from "./Icons";
 import { startTour } from "./TourRunner";
 import NotificationBell from "@/components/NotificationBell";
+import Logo from "./Logo";
 
 type NavItem = [string, string, (p: { size?: number }) => React.ReactElement];
 const groups: [string, NavItem[]][] = [
@@ -42,7 +43,7 @@ export function MobileBar() {
   return (
     <div className="mobile-bar">
       <button className="icon-btn" aria-label="Open menu" onClick={() => document.body.classList.toggle("nav-open")}><ISide size={18} /></button>
-      <span className="brand"><span className="brand-mark"><Spark size={14} /></span>Agent Studio</span>
+      <span className="brand"><span className="brand-mark"><Logo size={14} /></span>Agent Studio</span>
     </div>
   );
 }
@@ -132,7 +133,7 @@ function SidebarInner() {
       <Palette rows={rows} />
       <Toaster />
       <div className="sb-top">
-        <Link href="/" className="brand"><span className="brand-mark"><Spark size={16} /></span><span className="hide-min">Agent Studio</span></Link>
+        <Link href="/" className="brand"><span className="brand-mark"><Logo size={16} /></span><span className="hide-min">Agent Studio</span></Link>
         <button className="icon-btn" onClick={toggleMin} title={min ? "Expand sidebar" : "Collapse sidebar"}><ISide /></button>
       </div>
       <Link href="/" className="sb-new" data-tour="new-chat" title="New chat" onClick={(e) => { e.preventDefault(); router.push(`/?new=${Date.now()}`); }}><span className="plus"><IPlus size={15} /></span><span className="hide-min">New chat</span></Link>

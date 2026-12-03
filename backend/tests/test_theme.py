@@ -50,6 +50,13 @@ def test_missing_fields_use_defaults():
     partial = {k: v for k, v in _custom().items() if k not in ("size", "radius", "ui_font", "heading_font", "code_font", "status")}
     out = theme.validate_custom(partial)
     assert out["size"] == "m" and out["radius"] == "default" and out["status"] is None and out["ui_font"] == DEFAULT_CUSTOM["ui_font"]
+    assert out["logo"] == "spark"                                       # an older saved theme with no logo gets the default mark
+
+
+@pytest.mark.parametrize("logo", theme.LOGOS)
+def test_every_listed_logo_is_accepted_and_kept(logo):
+    out = theme.validate_custom({**_custom(), "logo": logo})
+    assert out["logo"] == logo
 
 
 @pytest.mark.parametrize("cfg,msg", [
@@ -88,6 +95,8 @@ def _bad_custom(**over):
     (_bad_custom(code_font="url(http://x/y.woff)"), "plain font name"),
     (_bad_custom(size="xl"), "size must be"),
     (_bad_custom(radius="blob"), "radius must be"),
+    (_bad_custom(logo="<script>"), "logo must be one of"),
+    (_bad_custom(logo=5), "logo must be one of"),
 ])
 def test_the_validator_refuses_unsafe_or_wrong_custom_values(custom, msg):
     with pytest.raises(ThemeError, match=msg):

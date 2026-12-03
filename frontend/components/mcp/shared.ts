@@ -7,7 +7,7 @@ export type Mcp = {
   category: string; used_by: { id: string; name: string }[]; last_test: { ok: boolean; tools?: number; names?: string[]; error?: string; ts: number } | null;
 };
 export type Test = { ok: boolean; tools?: { name: string; description: string }[]; error?: string };
-export type Filter = "all" | "ready" | "off" | "pending";
+export type Filter = "all" | "ready" | "off" | "setup" | "pending" | "issues";
 export type Issue = { id: string; kind: string; source: string; title: string; detail: string; suggestion: string; ts: number; debug_job: string | null };
 
 export type GroupId = "setup" | "installed" | "builtin" | "available";
@@ -25,6 +25,9 @@ const TINT = ["#3f6fcf", "#b5522d", "#1c7f6b", "#946a0c", "#7a55c7", "#b8433b", 
 export const tint = (s: string) => TINT[[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7) >>> 0 & 7];
 export const initials = (label: string) => label.replace(/[^A-Za-z0-9]/g, "").slice(0, 2);
 export const ago = (t: number) => { const s = Date.now() / 1000 - t; return s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
+
+/** How many tools the last successful test found, or null when that is not known (never tested, or the last test failed). */
+export const toolCount = (m?: Mcp): number | null => (m?.last_test?.ok && typeof m.last_test.tools === "number" ? m.last_test.tools : null);
 
 /** Ready to use: switched on, set up, and the program that starts it is on this PC. */
 export const usable = (m: Mcp) => m.ready && !m.needs;
