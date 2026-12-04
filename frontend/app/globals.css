@@ -100,7 +100,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
 .sb-top{display:flex;align-items:center;gap:8px;padding:14px 12px 8px}
 .brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-size:calc(20px*var(--fk));font-weight:600;letter-spacing:-.2px;color:var(--fg);white-space:nowrap}
 .brand:hover{text-decoration:none}
-.brand-mark{width:26px;height:26px;border-radius:calc(8px*var(--rk));display:grid;place-items:center;background:var(--acc);color:var(--acc-fg);flex:none}
+.brand-mark{width:26px;height:26px;border-radius:calc(8px*var(--rk));display:grid;place-items:center;background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25);color:var(--acc-fg);flex:none}
 .sb .icon-btn{margin-left:auto}
 .sb-new{margin:6px 10px 10px;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:calc(12px*var(--rk));color:var(--fg);font-weight:500;border:1px solid transparent}
 .sb-new .plus{width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-fg);display:grid;place-items:center;flex:none}
@@ -1848,10 +1848,15 @@ input[type=file]::file-selector-button:hover{background:var(--panel2)}
 .th-skin{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px;border:1px solid var(--line2);background:var(--raise);border-radius:calc(14px*var(--rk));cursor:pointer;color:var(--fg)}
 .th-skin:hover{border-color:var(--acc);background:var(--raise)}
 .th-skin.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.th-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:10px}
-.th-logo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:1px solid var(--line2);background:var(--raise);border-radius:calc(12px*var(--rk));cursor:pointer;color:var(--fg)}
-.th-logo:hover{border-color:var(--acc)}
-.th-logo.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.th-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:12px}
+.th-logo{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px 14px;border:1px solid var(--line2);background:linear-gradient(180deg,var(--raise),var(--bg));border-radius:calc(16px*var(--rk));cursor:pointer;color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s,border-color .15s}
+.th-logo .brand-mark{width:56px;height:56px;border-radius:calc(16px*var(--rk));background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 62%,#000));box-shadow:0 6px 14px color-mix(in srgb,var(--acc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+.th-logo .brand-mark svg{width:28px;height:28px}
+.th-logo:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.th-logo:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.th-logo.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 8px 20px rgba(0,0,0,.12)}
+.th-logo.on::after{content:"";position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--raise)}
+@media (prefers-reduced-motion:reduce){.th-logo{transition:none}.th-logo:hover{transform:none}}
 .th-skin-name{font-weight:700;font-size:calc(15px*var(--fk))}
 .th-swatch{position:relative;display:block;width:100%;height:64px;border:1px solid;border-radius:calc(10px*var(--rk));overflow:hidden}
 .th-swatch i{position:absolute;left:10px;top:10px;width:58%;height:42px;border:1px solid;border-radius:calc(8px*var(--rk))}
@@ -2015,3 +2020,35 @@ input[type=file]::file-selector-button:hover{background:var(--panel2)}
   .mcp-tile .lbl{font-size:calc(11px*var(--fk));letter-spacing:0;text-transform:uppercase}
 }
 .mcp-tools-total{margin:8px 0 0 4px;font-size:calc(12px*var(--fk))}
+
+/* MCP servers: a grid of cards instead of a scrolling list. The grid fills the page; opening a card shows its details in the same place, with a way back. */
+.mcp-split,.mcp-split[data-view]{display:block}
+.mcp-list{position:static;max-height:none;min-height:0;overflow:visible}
+.mcp-scroll{overflow:visible;max-height:none;padding:6px 14px 16px}
+.mcp-split[data-view="detail"] .mcp-list{display:none}
+.mcp-split[data-view="list"] .mcp-detail{display:none}
+.mcp-backrow{display:flex;align-items:center;gap:10px;padding:14px 20px 0}
+.mcp-back{display:inline-flex;margin:0}
+.mcp-back-name{display:none}
+.mcp-listhead{padding:14px 14px 8px}
+.mcp-listhead .mcp-search{max-width:420px}
+.mcp-adv-filters{padding:0 14px 10px}
+.mcp-adv-filters>label{display:inline-block;margin-right:12px;min-width:180px}
+.mcp-group-head{padding:12px 4px 8px}
+.mcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mcp-grid .mcp-row{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:168px;padding:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--panel2));border-radius:calc(16px*var(--rk));box-shadow:0 1px 2px rgba(0,0,0,.05);transition:transform .15s,box-shadow .15s,border-color .15s}
+.mcp-grid .mcp-row:hover{background:linear-gradient(180deg,var(--panel),var(--panel2));border-color:var(--acc);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.1)}
+.mcp-grid .mcp-row:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mcp-grid .mcp-row .brand-tile{width:44px;height:44px;border-radius:calc(13px*var(--rk))}
+.mcp-grid .mcp-row-main{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.mcp-grid .mcp-row-name{display:block;position:static;min-width:0}
+.mcp-grid .mcp-row-name .grow{display:none}
+.mcp-grid .mcp-row-name .dot{display:none}
+.mcp-grid .mcp-row-name>.pill:last-child{position:absolute;top:16px;right:16px}
+.mcp-grid .mcp-name{display:block;font-size:calc(15px*var(--fk));font-weight:650}
+.mcp-grid .mcp-row-desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.mcp-grid .mcp-row-badges{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.mcp-grid .mcp-row.off{opacity:.85}
+.mcp-kbd{display:none}
+@media (max-width:520px){.mcp-grid{grid-template-columns:1fr}.mcp-grid .mcp-row{min-height:0}}
+@media (prefers-reduced-motion:reduce){.mcp-grid .mcp-row{transition:none}.mcp-grid .mcp-row:hover{transform:none}}

@@ -13,7 +13,7 @@ type Props = {
   searching: boolean; onClear: () => void;
 };
 
-/** The left column: search and sort, the extra filters, and the servers in four groups. A listbox: arrow keys move, Enter opens, "/" jumps to the search box. */
+/** The left column: search and sort, the extra filters, and the servers in four groups. A listbox laid out as a grid of cards: arrow keys move, Enter opens, "/" jumps to the search box. */
 export default function ServerList(p: Props) {
   const [closed, setClosed] = useState<Record<GroupId, boolean>>({ setup: false, installed: false, builtin: false, available: true });
   const box = useRef<HTMLDivElement>(null);
@@ -40,8 +40,8 @@ export default function ServerList(p: Props) {
   function key(e: React.KeyboardEvent) {
     const i = order.findIndex((r) => r.id === p.sel);
     const go = (n: number) => { const r = order[Math.max(0, Math.min(order.length - 1, n))]; if (!r) return; e.preventDefault(); p.onSelect(r.id); requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-row='${r.id}']`)?.focus()); };
-    if (e.key === "ArrowDown") go(i + 1);
-    else if (e.key === "ArrowUp") go(i - 1);
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") go(i + 1);
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") go(i - 1);
     else if (e.key === "Home") go(0);
     else if (e.key === "End") go(order.length - 1);
   }
@@ -82,7 +82,7 @@ export default function ServerList(p: Props) {
               <div key={g.id} role="group" aria-label={g.title} className="mcp-group">
                 <button className="mcp-group-head" aria-expanded={open} onClick={() => setClosed({ ...closed, [g.id]: open })} title={g.hint}>
                   <span className={`caret ${open ? "open" : ""}`} aria-hidden>›</span><h3>{g.title}</h3><span className="count">{items.length}</span></button>
-                {open && items.map((r) => {
+                {open && <div className="mcp-grid">{items.map((r) => {
                   const on = r.id === p.sel;
                   const acc = access(r.c);
                   const n = toolCount(r.m);
@@ -106,7 +106,7 @@ export default function ServerList(p: Props) {
                       </span>
                     </div>
                   );
-                })}
+                })}</div>}
               </div>
             );
           })}

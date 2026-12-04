@@ -110,7 +110,7 @@ function Mcps() {
             ? <ServerDetail key={selRow.id} row={selRow} issues={issues.filter((i) => i.source === selRow.id)} onChange={reload} onBack={back} headRef={headRef} onAdd={(id) => setAdding({ start: id })} />
             : list === null && !err
               ? <div className="mcp-detail-skel" aria-busy="true"><span className="sr-only">Loading…</span><div className="skeleton" style={{ height: 48, width: "55%" }} /><div className="skeleton" style={{ height: 28, width: "80%" }} /><div className="skeleton" style={{ height: 140 }} /></div>
-              : <div className="empty">{err ? "No servers to show." : "Pick a server on the left to see its settings."}</div>}
+              : <div className="empty">{err ? "No servers to show." : "Pick a server to see its settings."}</div>}
         </section>
       </div>
       {adding && <AddServerFlow catalog={catalog} startWith={adding.start} onClose={() => setAdding(null)} onAdded={(id) => { pending.current = id; setCatalogDone(false); reload(); pick(id); }} />}

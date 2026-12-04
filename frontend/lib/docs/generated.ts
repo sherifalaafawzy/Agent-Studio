@@ -2391,7 +2391,7 @@ export const DOC_PAGES: DocPage[] = [
     "id": "make-your-own",
     "level": 2,
     "heading": "Make your own",
-    "body": "Choose **Custom** and you get:\n\n1. **Colours.** Five per mode: page background, cards and panels, text, borders and the accent. Use the colour picker or type a hex value such as `#2563eb`. The hover, soft and muted shades, and the text colour that sits on the accent, are worked out for you. Light and dark are separate sets: switch between **Light colours** and **Dark colours** to edit each. **Start from Claude** or **Start from OpenAI** copies one of the built-in palettes as a starting point.\n2. **Success, warning and error colours** are optional. Leave them alone and the defaults are used.\n3. **Fonts.** One for the interface, one for titles and one for code. Type the name of a font that is **already installed on this PC**, or several separated by commas. Nothing is ever downloaded, so it works offline and nothing leaves your computer. If none of the fonts is found, a plain serif, sans-serif or monospace font is used instead.\n4. **Text size** (small, medium, large) and **corners** (sharp, default, round).\n5. **Logo.** The mark in the corner of the sidebar: spark (the default), bolt, hexagon, diamond, orbit, bubble or target. It is saved in your theme file as `\"logo\"`, so it travels with your colours. The Claude and OpenAI looks always use the spark.\n\nThe **Preview** shows a sample card, buttons, a chart, a table and a code block in the colours you are editing, even when you are editing dark colours while the app is light.\n\n![Custom colours with the readability check](shot:appearance-custom)"
+    "body": "Choose **Custom** and you get:\n\n1. **Colours.** Five per mode: page background, cards and panels, text, borders and the accent. Use the colour picker or type a hex value such as `#2563eb`. The hover, soft and muted shades, and the text colour that sits on the accent, are worked out for you. Light and dark are separate sets: switch between **Light colours** and **Dark colours** to edit each. **Start from Claude** or **Start from OpenAI** copies one of the built-in palettes as a starting point.\n2. **Success, warning and error colours** are optional. Leave them alone and the defaults are used.\n3. **Fonts.** One for the interface, one for titles and one for code. Type the name of a font that is **already installed on this PC**, or several separated by commas. Nothing is ever downloaded, so it works offline and nothing leaves your computer. If none of the fonts is found, a plain serif, sans-serif or monospace font is used instead.\n4. **Text size** (small, medium, large) and **corners** (sharp, default, round).\n5. **Logo.** The mark in the corner of the sidebar: spark (the default), bolt, hexagon, diamond, orbit, bubble, target, star, heart, shield, leaf, flame, cloud, moon, crown or sun. It is saved in your theme file as `\"logo\"`, so it travels with your colours. The Claude and OpenAI looks always use the spark.\n\nThe **Preview** shows a sample card, buttons, a chart, a table and a code block in the colours you are editing, even when you are editing dark colours while the app is light.\n\n![Custom colours with the readability check](shot:appearance-custom)"
    },
    {
     "id": "the-readability-check",
@@ -2416,7 +2416,7 @@ export const DOC_PAGES: DocPage[] = [
    "appearance-skins",
    "appearance-custom"
   ],
-  "words": 638
+  "words": 647
  },
  {
   "slug": "providers",

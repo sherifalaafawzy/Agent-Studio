@@ -10,9 +10,9 @@ export type Status = { ok: string; warn: string; bad: string };
 export type Size = "s" | "m" | "l";
 export type Radius = "sharp" | "default" | "round";
 /** The marks a theme can put in the corner of the sidebar (drawn in components/Logo.tsx; the server accepts the same list). */
-export const LOGOS = ["spark", "bolt", "hexagon", "diamond", "orbit", "bubble", "target"] as const;
+export const LOGOS = ["spark", "bolt", "hexagon", "diamond", "orbit", "bubble", "target", "star", "heart", "shield", "leaf", "flame", "cloud", "moon", "crown", "sun"] as const;
 export type LogoId = (typeof LOGOS)[number];
-export const LOGO_LABELS: Record<LogoId, string> = { spark: "Spark", bolt: "Bolt", hexagon: "Hexagon", diamond: "Diamond", orbit: "Orbit", bubble: "Bubble", target: "Target" };
+export const LOGO_LABELS: Record<LogoId, string> = { spark: "Spark", bolt: "Bolt", hexagon: "Hexagon", diamond: "Diamond", orbit: "Orbit", bubble: "Bubble", target: "Target", star: "Star", heart: "Heart", shield: "Shield", leaf: "Leaf", flame: "Flame", cloud: "Cloud", moon: "Moon", crown: "Crown", sun: "Sun" };
 export type Custom = {
   light: Palette; dark: Palette; status: Status | null;
   ui_font: string; heading_font: string; code_font: string; size: Size; radius: Radius; logo: LogoId;

@@ -256,7 +256,7 @@ describe("MCP servers: the list", () => {
     setup({ list: () => jsonResponse([]), catalog: () => jsonResponse([]) });
     render(<McpPage />);
     expect(await screen.findByText("Nothing here.")).toBeInTheDocument();
-    expect(await screen.findByText("Pick a server on the left to see its settings.")).toBeInTheDocument();
+    expect(await screen.findByText("Pick a server to see its settings.")).toBeInTheDocument();
   });
 
   it("shows a skeleton while the list loads", async () => {
