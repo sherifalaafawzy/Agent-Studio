@@ -109,6 +109,7 @@ def allowed_origins(env: "os._Environ[str] | dict[str, str]") -> list[str]:
 
 
 ALLOWED_ORIGINS = allowed_origins(os.environ)
+TOOL_DESC_MAX = 1000   # longest tool description the MCP test returns (they are cut, not refused)
 
 
 class State:
@@ -991,7 +992,7 @@ def create_app(state: State | None = None) -> FastAPI:
             return {"ok": False, "error": "; ".join(warns) or "did not start"}
         try:
             tools = await sets[0].get_tools()
-            res = {"ok": True, "tools": [dict(name=t.name, description=(getattr(t, "description", "") or "")[:300]) for t in tools]}
+            res = {"ok": True, "tools": [dict(name=t.name, description=(getattr(t, "description", "") or "")[:TOOL_DESC_MAX]) for t in tools]}
             s.mcp_tests[sid] = dict(ok=True, tools=len(tools), names=[t["name"] for t in res["tools"]][:40], ts=__import__("time").time())
             return res
         finally:

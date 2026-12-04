@@ -1,5 +1,5 @@
 // A small square tile that identifies a service: its brand mark when one is bundled, a plain glyph for built-in tools
-// ("Filesystem", "Memory"…), or a plain glyph for its kind (a spark for a model provider, a cloud, a terminal for a coding agent…).
+// ("Filesystem", "Memory"…), or a plain glyph for its kind (a spark for a model provider with no mark of its own, a cloud, a terminal for a coding agent…).
 // Every tile is an icon, never two letters. Every tile has the same size and neutral colours, so rows line up and
 // both themes work without per-brand contrast checks. The tile is decoration: it always sits beside the visible name.
 import { BRAND_PATHS } from "@/lib/brandIcons";
@@ -51,6 +51,13 @@ const GLYPH: Record<string, string> = {
   pencil: "M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4",
   wrench: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z",
   flow: "M4 4h6v5H4zM14 15h6v5h-6zM7 9v4a3 3 0 0 0 3 3h4",
+  // abstract shapes (not anyone's logo) so providers with no bundled mark are told apart at a glance
+  hexa: "M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3ZM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
+  bolt: "M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z",
+  gem: "M12 3l9 9-9 9-9-9 9-9ZM8 12h8",
+  layers: "M12 3 3 8l9 5 9-5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5",
+  code: "M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14",
+  ghost: "M6 20V10a6 6 0 0 1 12 0v10l-3-2-3 2-3-2-3 2ZM9.5 10.5h.01M14.5 10.5h.01",
 };
 
 /** id → glyph, for the tools that come with the app and other things with no brand of their own. */
@@ -59,6 +66,7 @@ const PLAIN: Record<string, string> = {
   context7: "book", awsbilling: "cloud", awspricing: "cloud", awsdocs: "cloud", awsapi: "cloud",
   fred: "chart", excel: "table", time: "clock", calculator: "calculator", tavily: "search", pinecone: "database", papersearch: "book",
   mock: "flask", local: "monitor", promptfoo: "target", pyrit: "target", custom: "server",
+  openai: "hexa", xai: "gem", grok: "gem", groq: "bolt", bedrock: "layers", amazonbedrock: "layers", codex: "code", kiro: "ghost", openaicompatible: "plug",
   slack: "chat", teams: "chat", microsoftteams: "chat", aws: "cloud", azure: "cloud", oci: "cloud", runpod: "cloud", agentcore: "cloud", foundry: "cloud",
 };
 

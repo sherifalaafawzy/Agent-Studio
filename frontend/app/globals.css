@@ -2052,3 +2052,15 @@ input[type=file]::file-selector-button:hover{background:var(--panel2)}
 .mcp-kbd{display:none}
 @media (max-width:520px){.mcp-grid{grid-template-columns:1fr}.mcp-grid .mcp-row{min-height:0}}
 @media (prefers-reduced-motion:reduce){.mcp-grid .mcp-row{transition:none}.mcp-grid .mcp-row:hover{transform:none}}
+
+/* Phones: tab rows and the workflow toolbar wrap onto a second line instead of scrolling sideways. */
+@media (max-width:700px){
+  .tabs,.apps-ws .tabs,.sci-tabs{flex-wrap:wrap;overflow-x:visible;gap:2px 4px}
+  .tabs .tab{flex:0 1 auto;white-space:nowrap;padding-left:12px;padding-right:12px}
+}
+@media (max-width:980px){
+  /* the Assistant button floats top right: the first row (back + name) is short enough to stay clear of it, the rest wraps underneath, full width */
+  .wf-top{flex-wrap:wrap;overflow-x:visible;gap:6px;min-height:52px;align-content:center;margin-right:0;padding-right:8px}
+  .wf-top>*{flex:0 1 auto;min-width:0}
+  .wf-top button{padding:6px 10px;min-height:36px}
+}

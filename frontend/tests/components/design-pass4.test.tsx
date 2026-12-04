@@ -12,11 +12,13 @@ const css = fs.readFileSync(path.join(__dirname, "..", "..", "app", "globals.css
 
 describe("a tile is always an icon", () => {
   it("gives a thing with no bundled mark the glyph of its kind, never two letters", () => {
-    expect(markFor("openai", "OpenAI", "model")).toEqual({ kind: "glyph", name: "spark" });
-    expect(markFor("xai", "xAI (Grok)", "model")).toEqual({ kind: "glyph", name: "spark" });
-    expect(markFor("bedrock", "Amazon Bedrock", "model")).toEqual({ kind: "glyph", name: "spark" });
-    expect(markFor("codex", "OpenAI Codex", "agent")).toEqual({ kind: "glyph", name: "terminal" });
-    expect(markFor("kiro", "Kiro", "agent")).toEqual({ kind: "glyph", name: "terminal" });
+    expect(markFor("openai", "OpenAI", "model")).toEqual({ kind: "glyph", name: "hexa" });
+    expect(markFor("xai", "xAI (Grok)", "model")).toEqual({ kind: "glyph", name: "gem" });
+    expect(markFor("bedrock", "Amazon Bedrock", "model")).toEqual({ kind: "glyph", name: "layers" });
+    expect(markFor("groq", "Groq", "model")).toEqual({ kind: "glyph", name: "bolt" });
+    expect(new Set(["openai", "xai", "groq", "bedrock", "codex", "kiro"].map((i) => (markFor(i, i, "model") as { name: string }).name)).size).toBe(6);
+    expect(markFor("codex", "OpenAI Codex", "agent")).toEqual({ kind: "glyph", name: "code" });
+    expect(markFor("kiro", "Kiro", "agent")).toEqual({ kind: "glyph", name: "ghost" });
     expect(markFor("aws", "AWS SageMaker", "cloud")).toEqual({ kind: "glyph", name: "cloud" });
     expect(markFor("azure", "Azure Machine Learning")).toEqual({ kind: "glyph", name: "cloud" });      // known by id, whatever the kind
     expect(markFor("agentcore", "Amazon Bedrock AgentCore Runtime", "runtime")).toEqual({ kind: "glyph", name: "cloud" });
@@ -48,7 +50,7 @@ describe("a tile is always an icon", () => {
   it("draws every one of them as an svg", () => {
     const { container } = render(<><BrandIcon id="openai" label="OpenAI" kind="model" /><BrandIcon id="read_file" label="read_file" kind="tool" size={28} /><BrandIcon id="zz" label="Zebra tools" /></>);
     const tiles = [...container.querySelectorAll<HTMLElement>(".brand-tile")];
-    expect(tiles.map((t) => t.dataset.mark)).toEqual(["spark", "folder", "plug"]);
+    expect(tiles.map((t) => t.dataset.mark)).toEqual(["hexa", "folder", "plug"]);
     for (const t of tiles) { expect(t.querySelector("svg path")!.getAttribute("d")!.length).toBeGreaterThan(10); expect(t.textContent).toBe(""); expect(t.getAttribute("aria-hidden")).toBe("true"); }
   });
 });

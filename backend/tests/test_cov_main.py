@@ -478,6 +478,24 @@ def test_mcp_test_endpoint_outcomes(client, state, monkeypatch):
     assert closed == [True]
 
 
+def test_mcp_test_keeps_long_tool_descriptions_up_to_the_limit(client, monkeypatch):
+    client.post("/api/mcp", json={"id": "long-srv", "command": "npx", "args": []})
+    import app.main as M
+
+    class FakeToolset:
+        async def get_tools(self):
+            return [SimpleNamespace(name="big", description="d" * 900), SimpleNamespace(name="huge", description="e" * 5000)]
+
+        async def close(self):
+            pass
+
+    async def working(store, ids, ws, warns):
+        return [FakeToolset()]
+    monkeypatch.setattr(M, "build_toolsets", working)
+    tools = client.post("/api/mcp/long-srv/test").json()["tools"]
+    assert len(tools[0]["description"]) == 900 and len(tools[1]["description"]) == M.TOOL_DESC_MAX == 1000
+
+
 def test_openapi_server_headers_and_duplicates(client, tmp_path):
     spec = tmp_path / "pets.json"
     spec.write_text(json.dumps({"openapi": "3.0.3", "info": {"title": "Pets", "version": "1"},
