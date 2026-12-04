@@ -2,6 +2,17 @@
 
 All notable changes to Agent Studio. Dates are when the release was built.
 
+## 1.0.1 - 2026-12-04
+
+### Changed
+- **MCP servers** is now a grid of cards (icon, status, description, tool count and access badges) instead of a scrolling list. Opening a card shows its details in the same place, with a way back.
+- **Custom theme logo:** choose the sidebar mark from 16 shapes, shown as box tiles; it is saved in the theme file as `logo`.
+- Model providers without a bundled logo (OpenAI, xAI, Groq, Bedrock, Codex, Kiro) each get their own icon.
+- Long tool descriptions are kept up to 1000 characters instead of 300.
+
+### Fixed
+- On a phone, the tab rows (Memory, Science, Discovery and others) and the workflow toolbar wrap instead of scrolling sideways.
+
 ## 1.0.0 - 2026-11-30
 
 First release meant for everyday use. The feature set is the one from 0.1.x plus a theme system and a full interface review.
