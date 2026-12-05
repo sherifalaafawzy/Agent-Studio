@@ -4,7 +4,7 @@
   "version": "1.0.1",
   "description": "Agent Studio: build, run and test AI agents on your own PC",
   "author": "Agent Studio",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "main": "main.js",
   "scripts": {

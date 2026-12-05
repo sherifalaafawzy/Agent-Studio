@@ -2,6 +2,12 @@
 
 All notable changes to Agent Studio. Dates are when the release was built.
 
+## Unreleased
+
+### Changed
+- **Licence:** Agent Studio is now under the PolyForm Noncommercial License 1.0.0 (see `LICENSE`): free for personal, research, educational and non-profit use; companies need a paid commercial licence (see `COMMERCIAL.md`). Versions released before this change keep the terms they were published with.
+- New README with screenshots and an architecture diagram; the developer guide moved to `docs/DEVELOPING.md`.
+
 ## 1.0.1 - 2026-12-04
 
 ### Changed

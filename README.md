@@ -4,7 +4,7 @@
 
 **A desktop workbench for building, running and testing AI agents, with any model, on your own PC.**
 
-![Version](https://img.shields.io/badge/version-1.0.1-b5502d) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4) ![Backend coverage](https://img.shields.io/badge/backend%20coverage-100%25-2e8b57) ![Licence](https://img.shields.io/badge/licence-all%20rights%20reserved-lightgrey)
+![Version](https://img.shields.io/badge/version-1.0.1-b5502d) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4) ![Backend coverage](https://img.shields.io/badge/backend%20coverage-100%25-2e8b57) ![Licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-orange)
 
 <img src="docs/screenshots/chat.png" alt="The Agent Studio chat screen: a conversation with a local model, a small table in the answer, the sidebar on the left" width="900">
 
@@ -150,9 +150,11 @@ The 1.0.0 release run: backend 3069 tests passed, 0 failed, covering 100% of 35,
 - The app has its own documentation beside every screen (Ctrl+/) and an assistant.
 
 ## Licences
-Agent Studio's own code is not published under an open-source licence (all rights reserved by its author unless a `LICENSE`
-file says otherwise). Third-party software and models are listed in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md);
-release notes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Free for personal and noncommercial use, paid for companies.** Agent Studio is source-available under the
+[PolyForm Noncommercial License 1.0.0](LICENSE): free for personal use, hobby projects, research, education and non-profits.
+Any commercial use, including use by a company at work, needs a paid commercial licence: see [`COMMERCIAL.md`](COMMERCIAL.md).
+It is not an open-source licence. Third-party software and models keep their own licences and are listed in
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md); release notes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Run from source
 Prerequisites: Python 3.11 or newer, Node.js 20 or newer.
