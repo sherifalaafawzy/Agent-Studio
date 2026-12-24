@@ -641,14 +641,14 @@ describe("MCP servers: browser settings", () => {
 });
 
 describe("MCP servers: adding", () => {
-  it("offers three ways to add a server", async () => {
+  it("offers four ways to add a server", async () => {
     setup();
     render(<McpPage />);
     await screen.findByRole("option", { name: /Filesystem/ });
     await userEvent.click(screen.getByRole("button", { name: /Add server/ }));
     expect(screen.getByText("Add an MCP server")).toBeInTheDocument();
     expect(screen.getByText(/Step 1 of 3/)).toBeInTheDocument();
-    for (const n of ["From the catalog", "A server of my own", "From an OpenAPI file"]) expect(modal().getByRole("button", { name: new RegExp(n) })).toBeInTheDocument();
+    for (const n of ["From the catalog", "A server of my own", "From a bundle file", "From an OpenAPI file"]) expect(modal().getByRole("button", { name: new RegExp(n) })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByText("Add an MCP server")).toBeNull();
   });

@@ -18,7 +18,7 @@ import shutil
 import sys
 from dataclasses import dataclass
 
-from . import d1_spec, trainer as trainer_mod, ts_spec
+from . import d1_spec, mcpb, trainer as trainer_mod, ts_spec
 from .db import Database, data_dir
 
 CATALOG: list[dict] = [
@@ -107,12 +107,14 @@ class McpServer:
     default_on: bool
     status: str
     builtin: bool
+    bundle: dict | None = None      # installed from an .mcpb file: its manifest (see mcpb.py)
 
     @classmethod
     def from_row(cls, r) -> "McpServer":
         return cls(id=r["id"], label=r["label"], description=r["description"], transport=r["transport"], command=r["command"],
                    args=json.loads(r["args"]), url=r["url"], env=json.loads(r["env"]), requires_env=json.loads(r["requires_env"]),
-                   enabled=bool(r["enabled"]), default_on=bool(r["default_on"]), status=r["status"], builtin=bool(r["builtin"]))
+                   enabled=bool(r["enabled"]), default_on=bool(r["default_on"]), status=r["status"], builtin=bool(r["builtin"]),
+                   bundle=json.loads(r["bundle"]) if r["bundle"] else None)
 
     def missing_env(self) -> list[str]:
         return [k for k in self.requires_env if not self.env.get(k)]
@@ -121,7 +123,8 @@ class McpServer:
         return dict(id=self.id, label=self.label, description=self.description, transport=self.transport,
                     command=self.command, args=self.args, url=self.url, requires_env=self.requires_env,
                     env_set={k: bool(self.env.get(k)) for k in self.requires_env}, enabled=self.enabled,
-                    default_on=self.default_on, status=self.status, builtin=self.builtin, ready=self.ready(), needs=self.needs())
+                    default_on=self.default_on, status=self.status, builtin=self.builtin, ready=self.ready(), needs=self.needs(),
+                    bundle=mcpb.public(self.bundle, self.env) if self.bundle else None)
 
     def needs(self) -> str | None:
         """The program this server is started with (Node.js, uv, Docker) when it is not on this PC; None when nothing is missing."""
@@ -197,6 +200,8 @@ class McpStore:
         if not s:
             raise KeyError(sid)
         if env is not None:
+            if s.bundle:
+                env = mcpb.clean_values(s.bundle["options"], env)
             merged = dict(s.env)
             for k, v in env.items():
                 if v == "":
@@ -245,6 +250,12 @@ class McpStore:
              (url or "").strip() or None, json.dumps(env), json.dumps(sorted(env)), 1 if enabled else 0))
         return self.get(sid)  # type: ignore[return-value]
 
+    def set_bundle(self, sid: str, bundle: dict, requires_env: list[str], **changes) -> None:
+        """Mark a server as installed from an .mcpb bundle; `changes` are the columns an upgrade replaces."""
+        cols = {"bundle": json.dumps(bundle), "requires_env": json.dumps(requires_env),
+                **{k: json.dumps(v) if k in ("args", "env") else v for k, v in changes.items()}}
+        self.db.execute(f"UPDATE mcp_servers SET {', '.join(f'{c}=?' for c in cols)} WHERE id=?", (*cols.values(), sid))
+
     def propose_openapi(self, sid: str, label: str, description: str, args: list[str], requires_env: list[str]) -> McpServer:
         """Agent-proposed OpenAPI server: stored DISABLED + pending_approval; a human reviews it before it runs."""
         import re
@@ -285,6 +296,8 @@ class McpStore:
         if s.builtin:
             raise ValueError("built-in servers can be disabled but not deleted")
         self.db.execute("DELETE FROM mcp_servers WHERE id=?", (sid,))
+        if s.bundle:
+            mcpb.remove(s.bundle["dir"])
 
 
 def _cmd(command: str) -> str:
@@ -366,8 +379,13 @@ async def build_toolsets(store: McpStore, ids: list[str], workspace: str, warnin
                 if missing:
                     warnings.append(f"MCP '{sid}' skipped: {missing}")
                     continue
-                env = {k: _subst(str(v), workspace) for k, v in {**{"PATH": __import__("os").environ.get("PATH", "")}, **s.env}.items()}
-                sp = StdioServerParameters(command=_cmd(_subst(s.command or "", workspace)), args=[_subst(a, workspace) for a in s.args], env=env)
+                path = {"PATH": __import__("os").environ.get("PATH", "")}
+                if s.bundle:
+                    cmd, args, env, cwd = mcpb.launch(s.bundle, s.command or "", s.args, s.env)
+                    sp = StdioServerParameters(command=_cmd(cmd), args=args, env={**path, **env}, cwd=cwd)
+                else:
+                    env = {k: _subst(str(v), workspace) for k, v in {**path, **s.env}.items()}
+                    sp = StdioServerParameters(command=_cmd(_subst(s.command or "", workspace)), args=[_subst(a, workspace) for a in s.args], env=env)
                 params = StdioConnectionParams(server_params=sp, timeout=120)
             ts = McpToolset(connection_params=params, tool_name_prefix=f"{s.id}_")
             await ts.get_tools()  # probe: fails fast if the server cannot start

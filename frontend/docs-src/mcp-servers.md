@@ -31,9 +31,18 @@ Press **Add server**. Three steps:
 
 ![Add server: catalog, your own server or an OpenAPI file](shot:mcp-add)
 
-1. Choose the source: the **catalog**, **your own server** (a local command or a remote URL) or an **OpenAPI file**.
+1. Choose the source: the **catalog**, **your own server** (a local command or a remote URL), a **bundle file** (`.mcpb`) or an **OpenAPI file**.
 2. Fill in its settings. A server that can change things needs an explicit tick.
 3. **Test** it.
+
+## Bundle files (.mcpb)
+
+A bundle is one file that holds a local MCP server, as made for Claude Desktop. Older `.dxt` files work too. Press **Add server**, choose **From a bundle file** and pick the file. Before anything runs you see its version, the command it starts, the tools its author lists and the settings it asks for.
+
+- A bundle runs on this PC as you. The author name and signature are **not checked**, so install only files you trust.
+- Node bundles need Node.js and `uv` bundles need uv. The page says so when one is missing. Python bundles use the Python on this PC, or the one Agent Studio runs on.
+- **To update,** add the newer file of the same bundle. Settings and agents stay.
+- **Delete server** also deletes the unpacked files.
 
 ## Credentials
 

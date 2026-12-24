@@ -302,6 +302,7 @@ class Build:
                             "description": "Exchanged with the server whenever an agent that attaches it calls one of its tools"}],
                   "properties": props(transport=m.transport, command=r.command(m.command), args=args, requires_env=list(m.requires_env), enabled=m.enabled,
                                       builtin=m.builtin, default_on=m.default_on,
+                                      bundle=f"{m.bundle['name']}@{m.bundle['version']}" if m.bundle else None, bundle_sha256=m.bundle["sha256"] if m.bundle else None,
                                       from_catalog=True if ce else None, publisher=ce["publisher"] if ce else None,
                                       writes_allowed=from_catalog[m.id]["allow_writes"] if ce else None,
                                       read_only_kind=ce["read_only"] if ce else None,

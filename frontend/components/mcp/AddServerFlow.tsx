@@ -5,12 +5,13 @@ import { toast } from "@/components/Nav";
 import { Modal } from "@/components/Modal";
 import { CatalogForm, MODE_LABEL, type CatalogServer } from "@/components/CatalogMcp";
 import { IPlay } from "@/components/Icons";
+import BundleForm from "./BundleForm";
 import { leavesPc, type Test } from "./shared";
 
-type Step = "choose" | "catalog" | "catalog-form" | "custom" | "openapi" | "done";
+type Step = "choose" | "catalog" | "catalog-form" | "custom" | "bundle" | "openapi" | "done";
 const CAPTION: Record<Step, string> = {
   choose: "Step 1 of 3 · Choose how to add it", catalog: "Step 2 of 3 · Pick a server", "catalog-form": "Step 2 of 3 · Settings",
-  custom: "Step 2 of 3 · Settings", openapi: "Step 2 of 3 · Settings", done: "Step 3 of 3 · Test it",
+  custom: "Step 2 of 3 · Settings", bundle: "Step 2 of 3 · File and settings", openapi: "Step 2 of 3 · Settings", done: "Step 3 of 3 · Test it",
 };
 const DOMAIN_LABEL: Record<string, string> = { accounting: "Accounting", sales: "Sales", marketing: "Marketing", manufacturing: "Manufacturing", engineering: "Engineering", data: "Data", "machine-learning": "Machine learning", "deep-learning": "Deep learning" };
 
@@ -34,6 +35,7 @@ export default function AddServerFlow({ catalog, startWith, onClose, onAdded }: 
           <div className="row" style={{ marginTop: 8 }}><button className="ghost small" onClick={() => setStep(start ? "choose" : "catalog")}>← Back</button></div>
         </div>)}
       {step === "custom" && <CustomForm onBack={() => setStep("choose")} onDone={(a) => { setAdded(a); setStep("done"); }} />}
+      {step === "bundle" && <BundleForm onBack={() => setStep("choose")} onDone={(a) => { setAdded(a); setStep("done"); }} />}
       {step === "openapi" && <OpenApiForm onBack={() => setStep("choose")} onDone={(a) => { setAdded(a); setStep("done"); }} />}
       {step === "done" && added && <Done added={added} onOpen={() => { onAdded(added.id); onClose(); }} />}
     </Modal>
@@ -44,6 +46,7 @@ function Choose({ onPick }: { onPick: (s: Step) => void }) {
   const opts: [Step, string, string][] = [
     ["catalog", "From the catalog", "Checked public servers for accounting, sales, data, ML and more. You see what each can change before it is added."],
     ["custom", "A server of my own", "Any Model Context Protocol server: a local command or a remote URL. Local servers run on this PC as you — add only ones you trust."],
+    ["bundle", "From a bundle file (.mcpb)", "A server packed in one file, as made for Claude Desktop. You see what it runs and fill in its settings before it is installed."],
     ["openapi", "From an OpenAPI file", "Turn every operation of an API description into tools. Read operations only, unless you allow writes."],
   ];
   return (

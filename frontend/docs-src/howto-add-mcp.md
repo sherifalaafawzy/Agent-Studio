@@ -10,7 +10,7 @@ tags: how to, mcp, server, add, tools, playwright, credentials, approve
 ## Steps
 
 1. Open **MCP servers** and press **Add server**.
-2. Choose the **catalog** (best for a first try), **your own server**, or an **OpenAPI file**.
+2. Choose the **catalog** (best for a first try), **your own server**, a **bundle file** (`.mcpb`), or an **OpenAPI file**.
 3. Fill in the settings. If it can change things, you must tick that explicitly. Prefer a read-only setting.
 4. Enter credentials in the Settings tab. They are write-only.
 5. Switch the server **on**. New servers stay off until you approve them.

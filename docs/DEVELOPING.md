@@ -181,7 +181,7 @@ Agents use the trainer and cloud tools through two built-in MCP servers (`traine
 
 - **List:** servers are grouped as *Needs setup*, *Installed*, *Built-in tools* and *Available from the catalog*. Each row shows a status dot and badges (*read-only* / *can write*, *data leaves PC*). Search, a state filter (All, Ready, Off, Needs approval) and, under *More filters*, filters by access and by area. Arrow keys, Home, End and Enter work in the list.
 - **Details:** tabs for *Overview*, *Settings* (credentials, catalog settings, and the panel for that server: Browser use under Playwright, the decision-model install, forecasting models, the trainer, cloud accounts), *Tools* and *Health & logs* (test button, last result). Rarely used options and *Delete* sit under *Advanced*.
-- **Add server:** one button, three steps: choose catalog, your own server (local command or remote URL), or an OpenAPI file; fill in settings (a server that can change things needs an explicit tick); then test it.
+- **Add server:** one button, three steps: choose catalog, your own server (local command or remote URL), an `.mcpb` bundle (`backend/app/mcpb.py`: unpacked to `data/mcpb/<token>/`, placeholders filled in at launch), or an OpenAPI file; fill in settings (a server that can change things needs an explicit tick); then test it.
 - **Links:** `/mcp/?server=<id>` opens a given server (the Catalog page and the harness issue bar use it).
 
 ## Security: guardrails, agent identity, scorecard, red team, evaluations
