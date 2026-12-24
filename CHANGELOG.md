@@ -2,7 +2,7 @@
 
 All notable changes to Agent Studio. Dates are when the release was built.
 
-## Unreleased
+## 1.1.0 - 2026-12-24
 
 ### Added
 - **Install MCP bundles:** *MCP servers > Add server > From a bundle file* installs `.mcpb` (and older `.dxt`) files. It shows what the bundle runs before

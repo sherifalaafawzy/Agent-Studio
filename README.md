@@ -4,7 +4,7 @@
 
 **A desktop workbench for building, running and testing AI agents, with any model, on your own PC.**
 
-![Version](https://img.shields.io/badge/version-1.0.1-b5502d) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4) ![Backend coverage](https://img.shields.io/badge/backend%20coverage-100%25-2e8b57) ![Licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-orange)
+![Version](https://img.shields.io/badge/version-1.1.0-b5502d) ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078d4) ![Backend coverage](https://img.shields.io/badge/backend%20coverage-100%25-2e8b57) ![Licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-orange)
 
 <img src="docs/screenshots/chat.png" alt="The Agent Studio chat screen: a conversation with a local model, a small table in the answer, the sidebar on the left" width="900">
 
@@ -141,7 +141,7 @@ the server and everything it started (process-tree kill).
 - Text-size and corner settings do not scale every padding or icon; custom fonts must already be installed.
 
 ## Quality
-The 1.0.0 release run: backend 3069 tests passed, 0 failed, covering 100% of 35,957 statements; frontend 187 files and 2663 tests passed; `tsc` clean; a look audit of 6 looks x 41 pages x desktop and phone (492 page loads) with 0 failed loads, 0 sideways scrolls and 0 console errors. The 1.0.1 changes were checked with the affected tests. Details and what was not verified are in [`CHANGELOG.md`](CHANGELOG.md).
+The 1.0.0 release run: backend 3069 tests passed, 0 failed, covering 100% of 35,957 statements; frontend 187 files and 2663 tests passed; `tsc` clean; a look audit of 6 looks x 41 pages x desktop and phone (492 page loads) with 0 failed loads, 0 sideways scrolls and 0 console errors. The 1.0.1 changes were checked with the affected tests. For 1.1.0 the full suites passed again (backend 3120 passed, 5 skipped; frontend 2691 passed), without a new coverage run or look audit. Details and what was not verified are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Documentation
 - [`CHANGELOG.md`](CHANGELOG.md): release notes.
