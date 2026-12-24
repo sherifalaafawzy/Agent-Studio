@@ -1349,7 +1349,13 @@ export const DOC_PAGES: DocPage[] = [
     "id": "add-a-server",
     "level": 2,
     "heading": "Add a server",
-    "body": "Press **Add server**. Three steps:\n\n![Add server: catalog, your own server or an OpenAPI file](shot:mcp-add)\n\n1. Choose the source: the **catalog**, **your own server** (a local command or a remote URL) or an **OpenAPI file**.\n2. Fill in its settings. A server that can change things needs an explicit tick.\n3. **Test** it."
+    "body": "Press **Add server**. Three steps:\n\n![Add server: catalog, your own server or an OpenAPI file](shot:mcp-add)\n\n1. Choose the source: the **catalog**, **your own server** (a local command or a remote URL), a **bundle file** (`.mcpb`) or an **OpenAPI file**.\n2. Fill in its settings. A server that can change things needs an explicit tick.\n3. **Test** it."
+   },
+   {
+    "id": "bundle-files-mcpb",
+    "level": 2,
+    "heading": "Bundle files (.mcpb)",
+    "body": "A bundle is one file that holds a local MCP server, as made for Claude Desktop. Older `.dxt` files work too. Press **Add server**, choose **From a bundle file** and pick the file. Before anything runs you see its version, the command it starts, the tools its author lists and the settings it asks for.\n\n- A bundle runs on this PC as you. The author name and signature are **not checked**, so install only files you trust.\n- Node bundles need Node.js and `uv` bundles need uv. The page says so when one is missing. Python bundles use the Python on this PC, or the one Agent Studio runs on.\n- **To update,** add the newer file of the same bundle. Settings and agents stay.\n- **Delete server** also deletes the unpacked files."
    },
    {
     "id": "credentials",
@@ -1375,7 +1381,7 @@ export const DOC_PAGES: DocPage[] = [
    "mcp-add",
    "mcp-mobile"
   ],
-  "words": 468
+  "words": 610
  },
  {
   "slug": "catalog",
@@ -2098,7 +2104,7 @@ export const DOC_PAGES: DocPage[] = [
     "id": "steps",
     "level": 2,
     "heading": "Steps",
-    "body": "1. Open **MCP servers** and press **Add server**.\n2. Choose the **catalog** (best for a first try), **your own server**, or an **OpenAPI file**.\n3. Fill in the settings. If it can change things, you must tick that explicitly. Prefer a read-only setting.\n4. Enter credentials in the Settings tab. They are write-only.\n5. Switch the server **on**. New servers stay off until you approve them.\n6. On **Health and logs** press **Test**. Read the result.\n7. Open an agent in the [editor](doc:agent-editor#mcp-servers) and tick the server for that agent only.\n8. Ask the agent to use it and watch the run in [Runs](doc:runs)."
+    "body": "1. Open **MCP servers** and press **Add server**.\n2. Choose the **catalog** (best for a first try), **your own server**, a **bundle file** (`.mcpb`), or an **OpenAPI file**.\n3. Fill in the settings. If it can change things, you must tick that explicitly. Prefer a read-only setting.\n4. Enter credentials in the Settings tab. They are write-only.\n5. Switch the server **on**. New servers stay off until you approve them.\n6. On **Health and logs** press **Test**. Read the result.\n7. Open an agent in the [editor](doc:agent-editor#mcp-servers) and tick the server for that agent only.\n8. Ask the agent to use it and watch the run in [Runs](doc:runs)."
    },
    {
     "id": "keep-it-tight",
@@ -2108,7 +2114,7 @@ export const DOC_PAGES: DocPage[] = [
    }
   ],
   "shots": [],
-  "words": 161
+  "words": 165
  },
  {
   "slug": "howto-private-local",

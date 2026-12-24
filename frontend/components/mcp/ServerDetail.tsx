@@ -11,6 +11,7 @@ import TimeSeriesPanel from "@/components/TimeSeriesPanel";
 import TrainerPanel from "@/components/TrainerPanel";
 import CloudAccounts from "@/components/CloudAccounts";
 import BrandIcon from "@/components/BrandIcon";
+import { BundleSettings } from "./BundleForm";
 import CopyButton from "./CopyButton";
 import ToolList, { type ToolInfo } from "./ToolList";
 import { access, ago, leavesPc, type Issue, type Row, type Test } from "./shared";
@@ -134,13 +135,15 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
           <div className="kv mcp-kv">
             <span>Runs</span><span>{m.transport === "http" ? "On a remote server (HTTP)" : "On this PC, as a local command"}</span>
             {where && <><span>{m.transport === "http" ? "Address" : "Command"}</span><span className="mcp-cmd"><code title={where}>{where}</code><CopyButton text={where} what={whereWhat} /></span></>}
+            {m.bundle && <><span>Bundle</span><span>{m.bundle.name} {m.bundle.version}{m.bundle.author && ` · ${m.bundle.author}`}. To update it, press Add server and choose the newer file.</span></>}
             <span>Used by</span><span>{m.used_by.length ? m.used_by.map((a) => <a key={a.id} href="/agents/" className="pill">{a.name}</a>) : "No agent yet — give it to one in Agent Studio."}</span>
           </div>
           {catalogInfo}
         </>}
 
         {tab === "settings" && <>
-          {m.requires_env.length > 0 && <section className="mcp-sec">
+          {m.bundle && <BundleSettings m={m} onSave={(env) => put({ env }, `${m.label}: settings saved`)} />}
+          {!m.bundle && m.requires_env.length > 0 && <section className="mcp-sec">
             <h4>Credentials</h4>
             <p className="small mut">Stored on this PC. A saved value is never shown again.</p>
             <div className="mcp-creds">
@@ -167,7 +170,7 @@ export default function ServerDetail({ row, issues, onChange, onBack, onAdd, hea
           {row.id === "trainer" && <TrainerPanel />}
           {row.id === "cloudml" && <CloudAccounts />}
 
-          {!m.requires_env.length && !(c && c.installed) && !["playwright", "d1", "timeseries", "trainer", "cloudml"].includes(row.id) &&
+          {!m.requires_env.length && !m.bundle?.options.length && !(c && c.installed) && !["playwright", "d1", "timeseries", "trainer", "cloudml"].includes(row.id) &&
             <p className="small mut" style={{ marginTop: 0 }}>This server needs no credentials or settings. Switch it on at the top right.</p>}
 
           <details className="mcp-more mcp-adv"><summary>Advanced</summary>

@@ -81,7 +81,7 @@ from .theme import register as register_theme
 from .workflows.engine import Runner
 from .workflows.sources import OpenApiSources
 from .harness.policy_api import register as register_harness
-from . import catalog_api, mcp_catalog, trainer as trainer_mod
+from . import catalog_api, mcp_catalog, mcpb, trainer as trainer_mod
 from .rag.service import RagService
 from . import fsbrowse
 from .credits import Credits
@@ -285,6 +285,12 @@ class AgentIn(BaseModel):
 class McpPatch(BaseModel):
     enabled: bool | None = None
     env: dict[str, str] | None = None
+
+
+class BundleInstall(BaseModel):
+    id: str
+    label: str = ""
+    values: dict[str, str] = {}
 
 
 class McpAdd(BaseModel):
@@ -915,7 +921,7 @@ def create_app(state: State | None = None) -> FastAPI:
         out = []
         for m in s.mcp.list():
             d = m.public()
-            d["category"] = MCP_CATEGORY.get(m.id, "Agent-proposed" if m.status == "pending_approval" else "Catalog" if m.id in catalog_ids else "Yours")
+            d["category"] = MCP_CATEGORY.get(m.id, "Agent-proposed" if m.status == "pending_approval" else "Catalog" if m.id in catalog_ids else "Bundle" if m.bundle else "Yours")
             d["used_by"] = [dict(id=a.id, name=a.name) for a in agents if m.id in a.mcp]
             d["last_test"] = s.mcp_tests.get(m.id)
             out.append(d)
@@ -927,6 +933,8 @@ def create_app(state: State | None = None) -> FastAPI:
             return s.mcp.update(sid, body.enabled, body.env).public()
         except KeyError:
             raise HTTPException(404, "unknown MCP server")
+        except ValueError as e:
+            raise HTTPException(422, str(e))
 
     @app.post("/api/mcp")
     def add_mcp(body: McpAdd, s: State = Depends(S)):
@@ -934,6 +942,31 @@ def create_app(state: State | None = None) -> FastAPI:
             return s.mcp.add(body.id, body.label, body.description, body.transport, body.command, body.args, body.url, body.env, body.enabled).public()
         except ValueError as e:
             raise HTTPException(422, str(e))
+
+    @app.post("/api/mcp/bundles")
+    async def stage_bundle(file: UploadFile, s: State = Depends(S)):
+        """Unpack an .mcpb / .dxt file and describe it (settings, command, tools). Nothing runs until it is installed."""
+        try:
+            return await asyncio.to_thread(mcpb.stage, s.mcp, file.file)
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+
+    @app.post("/api/mcp/bundles/{token}/install")
+    async def install_bundle(token: str, body: BundleInstall, s: State = Depends(S)):
+        """Add a staged bundle as an MCP server, or upgrade the server installed from the same bundle."""
+        try:
+            m = await asyncio.to_thread(mcpb.install, s.mcp, token, body.id, body.label, body.values)
+        except KeyError:
+            raise HTTPException(404, "that bundle is no longer here - choose the file again")
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        s.mcp_tests.pop(m.id, None)                    # a result from the version before says nothing about this one
+        return m.public()
+
+    @app.delete("/api/mcp/bundles/{token}")
+    async def discard_bundle(token: str, s: State = Depends(S)):
+        await asyncio.to_thread(mcpb.discard, s.mcp, token)
+        return {"ok": True}
 
     @app.get("/api/browser/settings")
     def browser_get(s: State = Depends(S)):

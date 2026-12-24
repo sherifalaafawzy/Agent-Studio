@@ -4,6 +4,10 @@ All notable changes to Agent Studio. Dates are when the release was built.
 
 ## Unreleased
 
+### Added
+- **Install MCP bundles:** *MCP servers > Add server > From a bundle file* installs `.mcpb` (and older `.dxt`) files. It shows what the bundle runs before
+  anything starts, builds the settings form from its manifest, and updates a server in place when you add a newer file. Signatures are not verified.
+
 ### Changed
 - **Licence:** Agent Studio is now under the PolyForm Noncommercial License 1.0.0 (see `LICENSE`): free for personal, research, educational and non-profit use; companies need a paid commercial licence (see `COMMERCIAL.md`). Versions released before this change keep the terms they were published with.
 - New README with screenshots and an architecture diagram; the developer guide moved to `docs/DEVELOPING.md`.

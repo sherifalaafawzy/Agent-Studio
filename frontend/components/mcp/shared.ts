@@ -1,10 +1,14 @@
 import type { CatalogServer } from "@/components/CatalogMcp";
 
+/** A setting an .mcpb bundle asks for. `multiple` holds one value per line; `value` stays empty for a sensitive one. */
+export type BundleOption = { key: string; type: "string" | "number" | "boolean" | "directory" | "file"; title: string; description: string; required: boolean;
+  sensitive: boolean; multiple: boolean; default: string; min: number | null; max: number | null; set: boolean; value: string };
 export type Mcp = {
   id: string; label: string; description: string; transport: string; command: string | null; args: string[]; url: string | null;
   requires_env: string[]; env_set: Record<string, boolean>; enabled: boolean; default_on: boolean; status: string; builtin: boolean; ready: boolean;
   needs?: string | null;      // "Node.js", "uv" or "Docker" when the program that starts this server is not on this PC
   category: string; used_by: { id: string; name: string }[]; last_test: { ok: boolean; tools?: number; names?: string[]; error?: string; ts: number } | null;
+  bundle?: { name: string; version: string; author: string; homepage: string; type: string; options: BundleOption[] } | null;    // installed from an .mcpb file
 };
 export type Test = { ok: boolean; tools?: { name: string; description: string }[]; error?: string };
 export type Filter = "all" | "ready" | "off" | "setup" | "pending" | "issues";

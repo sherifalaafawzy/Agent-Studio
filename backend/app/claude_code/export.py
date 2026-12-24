@@ -164,6 +164,8 @@ def server_entry(srv, scope: str) -> tuple[dict | None, list[dict], str]:
         if headers:
             entry["headers"] = headers
         return entry, env_vars, ""
+    if srv.bundle:
+        return None, [], "it was installed from an .mcpb bundle, whose files are in Agent Studio's own data folder"
     cmd = srv.command or ""
     if not cmd or "{" in cmd:
         return None, [], "it runs from Agent Studio's own installation, which Claude Code does not have"
